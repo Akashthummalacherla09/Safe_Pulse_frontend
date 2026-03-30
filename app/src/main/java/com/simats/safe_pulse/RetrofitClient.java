@@ -6,7 +6,7 @@ import retrofit2.Retrofit;
 import retrofit2.converter.gson.GsonConverterFactory;
 
 public class RetrofitClient {
-    private static final String BASE_URL = "https://sized-carita-flowerless.ngrok-free.dev/api/";
+    private static final String BASE_URL = "http://180.235.121.245:8015/api/";
     private static Retrofit retrofitWithAuth = null;
     private static Retrofit retrofitNoAuth = null;
 
@@ -17,9 +17,6 @@ public class RetrofitClient {
 
             OkHttpClient client = new OkHttpClient.Builder()
                     .addInterceptor(loggingInterceptor)
-                    .addInterceptor(chain -> chain.proceed(chain.request().newBuilder()
-                            .addHeader("ngrok-skip-browser-warning", "true")
-                            .build()))
                     .build();
 
             retrofitNoAuth = new Retrofit.Builder()
@@ -48,8 +45,7 @@ public class RetrofitClient {
                             android.content.SharedPreferences prefs = appContext.getSharedPreferences("UserSession", android.content.Context.MODE_PRIVATE);
                             String token = prefs.getString("AUTH_TOKEN", null);
                             
-                                okhttp3.Request.Builder builder = chain.request().newBuilder()
-                                        .addHeader("ngrok-skip-browser-warning", "true");
+                                okhttp3.Request.Builder builder = chain.request().newBuilder();
                                 
                                 if (token != null) {
                                     builder.addHeader("Authorization", "Token " + token);

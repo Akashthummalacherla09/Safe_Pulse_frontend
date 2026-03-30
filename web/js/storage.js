@@ -4,7 +4,7 @@ const DB = {
     REPORTS: 'safepulse_reports',
     SESSION: 'safepulse_current_user',
     ADMIN_SESSION: 'safepulse_admin_active',
-    API_BASE: 'https://sized-carita-flowerless.ngrok-free.dev/api/',
+    API_BASE: 'http://180.235.121.245:8015/api/',
 
     // Initialization
     init() {
@@ -31,8 +31,7 @@ const DB = {
                 method,
                 headers: {
                     'Content-Type': 'application/json',
-                    'Authorization': `Token ${user.token}`,
-                    'ngrok-skip-browser-warning': 'true'
+                    'Authorization': `Token ${user.token}`
                 }
             };
             if (body) options.body = JSON.stringify(body);
@@ -56,8 +55,7 @@ const DB = {
             const response = await fetch(this.API_BASE + 'login/', {
                 method: 'POST',
                 headers: { 
-                    'Content-Type': 'application/json',
-                    'ngrok-skip-browser-warning': 'true'
+                    'Content-Type': 'application/json'
                 },
                 body: JSON.stringify({ username, password })
             });
@@ -87,8 +85,7 @@ const DB = {
             const response = await fetch(this.API_BASE + 'register/', {
                 method: 'POST',
                 headers: { 
-                    'Content-Type': 'application/json',
-                    'ngrok-skip-browser-warning': 'true'
+                    'Content-Type': 'application/json'
                 },
                 body: JSON.stringify({ username: email, email, password, full_name: name })
             });
@@ -113,8 +110,7 @@ const DB = {
             const response = await fetch(this.API_BASE + 'check-email/', {
                 method: 'POST',
                 headers: { 
-                    'Content-Type': 'application/json',
-                    'ngrok-skip-browser-warning': 'true'
+                    'Content-Type': 'application/json'
                 },
                 body: JSON.stringify({ email })
             });
@@ -131,8 +127,7 @@ const DB = {
             const response = await fetch(this.API_BASE + 'reset-password/', {
                 method: 'POST',
                 headers: { 
-                    'Content-Type': 'application/json',
-                    'ngrok-skip-browser-warning': 'true'
+                    'Content-Type': 'application/json'
                 },
                 body: JSON.stringify({ email, password })
             });
