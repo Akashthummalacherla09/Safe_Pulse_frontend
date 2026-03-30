@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SafePulse | Daily Health Tracker</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .tracker-grid { display: grid; grid-template-columns: 1.5fr 1fr; gap: 2.5rem; }
+        .module-card { background: white; border-radius: 28px; padding: 2rem; border: 1px solid #E2E8F0; margin-bottom: 2rem; }
+        .progress-container { background: #F1F5F9; height: 12px; border-radius: 100px; margin: 1.5rem 0; overflow: hidden; }
+        .progress-bar { height: 100%; background: linear-gradient(90deg, #0EA5E9, #6366F1); width: 0%; transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1); }
+        .quick-btn { border: 2px solid #F1F5F9; background: white; padding: 0.8rem 1.2rem; border-radius: 12px; font-weight: 700; cursor: pointer; transition: all 0.2s; color: #64748B; flex: 1; }
+        .quick-btn:hover { border-color: var(--brand-blue); color: var(--brand-blue); background: rgba(14, 165, 233, 0.05); }
+        .btn-toggle { display: flex; background: #F1F5F9; border-radius: 14px; padding: 4px; gap: 4px; }
+        .toggle-opt { flex:1; text-align: center; padding: 0.8rem; border-radius: 11px; cursor: pointer; font-weight: 700; transition: 0.2s; color: #64748B; }
+        .toggle-opt.active { background: white; color: var(--brand-blue); box-shadow: 0 4px 10px rgba(0,0,0,0.05); }
+        
+        .input-pill { border: none; background: #F8FAFC; padding: 1rem 1.5rem; border-radius: 16px; font-size: 1.1rem; font-weight: 700; width: 100%; color: var(--brand-navy); margin-top: 0.5rem; text-align: center; }
+        .input-pill:focus { outline: 2px solid var(--brand-blue); background: white; }
+    </style>
+</head>
+<body style="background: #F8FAFC;">
+    <div class="dashboard-layout">
+        <aside class="sidebar">
+            <div style="display:flex; align-items:center; gap: 0.8rem; margin-bottom: 3rem;">
+                <svg width="40" height="40" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M12 2L4 5V11.09C4 16.14 7.41 20.85 12 22C16.59 20.85 20 16.14 20 11.09V5L12 2Z" fill="#0F172A"/>
+                    <path d="M7 12H9L10.5 8L12.5 16L14 12H17" stroke="#0EA5E9" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                <span style="font-weight: 950; font-size: 1.5rem; color: #0F172A; letter-spacing: -1px;">SafePulse</span>
+            </div>
+
+            <nav style="flex: 1;">
+                <a href="dashboard.html" class="nav-item"><i class="fas fa-th-large"></i> Dashboard</a>
+                <a href="assessments.html" class="nav-item"><i class="fas fa-stethoscope"></i> Diagnostics</a>
+                <a href="reports.html" class="nav-item"><i class="fas fa-file-invoice"></i> Clinical Reports</a>
+                <a href="tracker.html" class="nav-item active"><i class="fas fa-calendar-check"></i> Daily Tracker</a>
+                <a href="trends.html" class="nav-item"><i class="fas fa-chart-line"></i> Personal Trends</a>
+                <div class="nav-divider" style="height: 1px; background: #E2E8F0; margin: 1.5rem 0;"></div>
+                <a href="profile.html" class="nav-item"><i class="fas fa-user-circle"></i> Profile Identity</a>
+                <a href="settings.html" class="nav-item"><i class="fas fa-cog"></i> Settings</a>
+            </nav>
+
+            <a href="javascript:void(0)" onclick="DB.logout()" class="nav-item" style="color:var(--brand-red); margin-top: auto;">
+                <i class="fas fa-sign-out-alt"></i> Logout
+            </a>
+        </aside>
+
+        <main class="main-content">
+            <header style="margin-bottom: 3rem; display:flex; justify-content:space-between; align-items:flex-end;">
+                <div>
+                    <h1 id="headerDate">Daily Health Log</h1>
+                    <p style="color:#64748B;">Official 1:1 Sync with your SafePulse Mobile Health Profile</p>
+                </div>
+                <button class="btn-primary" style="width:auto; padding: 1.2rem 3rem; background: var(--brand-navy);" onclick="saveDailyData()">SYNC & SAVE TODAY'S PROGRESS</button>
+            </header>
+
+            <div class="tracker-grid animate-fade">
+                <!-- Left Column -->
+                <div>
+                    <div class="module-card">
+                        <div style="display:flex; justify-content:space-between; align-items:center;">
+                            <h3><i class="fas fa-droplet" style="color: #0EA5E9; margin-right: 12px;"></i> Hydration Goal</h3>
+                            <span id="waterValue" style="font-weight: 800; font-size: 1.4rem;">0.0L</span>
+                        </div>
+                        <div class="progress-container"><div id="waterProgress" class="progress-bar"></div></div>
+                        <div style="display:flex; gap: 1rem;">
+                            <button class="quick-btn" onclick="addWater(0.25)">+250ml</button>
+                            <button class="quick-btn" onclick="addWater(0.5)">+500ml</button>
+                            <button class="quick-btn" onclick="addWater(1.0)">+1.0L</button>
+                            <button class="quick-btn" style="background:#F8FAFC; border:none;" onclick="resetWater()"><i class="fas fa-redo"></i></button>
+                        </div>
+                    </div>
+
+                    <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 2rem;">
+                        <div class="module-card">
+                            <h3 style="margin-bottom: 1.5rem;"><i class="fas fa-shoe-prints" style="color: #8B5CF6;"></i> Physical Steps</h3>
+                            <input type="number" id="stepsInput" class="input-pill" placeholder="Count" value="0">
+                        </div>
+                        <div class="module-card">
+                            <h3 style="margin-bottom: 1.5rem;"><i class="fas fa-moon" style="color: #29B6F6;"></i> Sleep Cycle</h3>
+                            <input type="number" id="sleepInput" class="input-pill" placeholder="Hours" value="0">
+                        </div>
+                    </div>
+
+                    <div class="module-card">
+                        <h3 style="margin-bottom: 1.5rem;"><i class="fas fa-heart-pulse" style="color: #EF4444;"></i> Blood Pressure & Vitals</h3>
+                        <div style="display:grid; grid-template-columns: 1fr 1fr 1fr; gap: 2rem;">
+                            <div>
+                                <label style="font-size: 0.75rem; color: #94A3B8; font-weight: 700; text-transform: uppercase;">Systolic</label>
+                                <input type="number" id="sysInput" class="input-pill" placeholder="120" value="120">
+                            </div>
+                            <div>
+                                <label style="font-size: 0.75rem; color: #94A3B8; font-weight: 700; text-transform: uppercase;">Diastolic</label>
+                                <input type="number" id="diaInput" class="input-pill" placeholder="80" value="80">
+                            </div>
+                            <div>
+                                <label style="font-size: 0.75rem; color: #94A3B8; font-weight: 700; text-transform: uppercase;">Calories</label>
+                                <input type="number" id="calInput" class="input-pill" placeholder="kcal" value="0">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Column -->
+                <div>
+                    <div class="module-card">
+                        <h3 style="margin-bottom: 1.5rem;"><i class="fas fa-smoking" style="color:#475569;"></i> Smoking Status</h3>
+                        <div class="btn-toggle">
+                            <div class="toggle-opt active" id="optSmokeFree" onclick="setSmoke(false)">SMOKE FREE</div>
+                            <div class="toggle-opt" id="optSmoked" onclick="setSmoke(true)">SMOKED</div>
+                        </div>
+                    </div>
+
+                    <div class="module-card" style="text-align: center;">
+                        <h3><i class="fas fa-weight" style="color:var(--brand-purple);"></i> Body Weight</h3>
+                        <input type="number" id="weightInput" class="input-pill" placeholder="kg" value="0" style="font-size: 2.2rem; margin: 1rem 0;">
+                        <p style="color:#64748B; font-size: 0.85rem;">Synced with Profile Weight</p>
+                    </div>
+
+                    <div class="dashboard-card bg-alz" style="padding: 2.5rem; color: white;">
+                        <h2 style="font-size: 1.5rem; margin-bottom: 1rem;">Daily Challenge</h2>
+                        <p style="opacity: 0.8; font-size: 0.9rem; line-height: 1.6;">Maintain consistency for 7 days to unlock the "Stability Ribbon" on your global profile.</p>
+                        <i class="fas fa-award" style="font-size: 3.5rem; margin-top: 1.5rem; opacity: 0.3;"></i>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="js/storage.js"></script>
+    <script>
+        const user = DB.getCurrentUser();
+        if (!user) window.location.href = 'login.html';
+
+        document.getElementById('headerDate').innerText = new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+
+        let water = 0;
+        let smoked = false;
+
+        function addWater(amt) {
+            water += amt;
+            updateWaterUI();
+        }
+
+        function resetWater() {
+            water = 0;
+            updateWaterUI();
+        }
+
+        function updateWaterUI() {
+            document.getElementById('waterValue').innerText = water.toFixed(1) + 'L';
+            const pct = Math.min((water / 2.5) * 100, 100);
+            document.getElementById('waterProgress').style.width = pct + '%';
+        }
+
+        function setSmoke(isSmoked) {
+            smoked = isSmoked;
+            document.getElementById('optSmokeFree').classList.toggle('active', !isSmoked);
+            document.getElementById('optSmoked').classList.toggle('active', isSmoked);
+        }
+
+        async function saveDailyData() {
+            const data = {
+                water: water,
+                smoked: smoked,
+                steps: parseInt(document.getElementById('stepsInput').value),
+                sleep: parseFloat(document.getElementById('sleepInput').value),
+                weight: parseFloat(document.getElementById('weightInput').value),
+                calories: parseInt(document.getElementById('calInput').value),
+                systolic: parseInt(document.getElementById('sysInput').value),
+                diastolic: parseInt(document.getElementById('diaInput').value)
+            };
+
+            const success = await DB.saveDailyLog(data);
+            if (success) {
+                alert('DAILY PROFILE UPDATED: Your stats have been synced with the global SafePulse database.');
+                window.location.href = 'trends.html';
+            }
+        }
+
+        // Initialize with default/previous data if available
+        const trends = DB.getTrends(1);
+        // ... (can populate fields if they exist for today)
+    </script>
+</body>
+</html>

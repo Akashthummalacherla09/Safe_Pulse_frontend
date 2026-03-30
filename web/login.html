@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SafePulse | Secure Clinical Login</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="auth-container">
+    <div class="auth-card animate-fade">
+        <div style="text-align: center; margin-bottom: 2.5rem;">
+            <svg width="70" height="70" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style="margin-bottom: 1.5rem;">
+                <path d="M12 2L4 5V11.09C4 16.14 7.41 20.85 12 22C16.59 20.85 20 16.14 20 11.09V5L12 2Z" fill="#0F172A"/>
+                <path d="M7 12H9L10.5 8L12.5 16L14 12H17" stroke="#0EA5E9" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <h1 style="color: var(--brand-navy); font-size: 2.4rem; font-weight: 900; letter-spacing: -2px; margin-bottom: 0.5rem;">Sign In</h1>
+            <p style="color: #64748B; font-weight: 500;">Access your digitized clinical records</p>
+        </div>
+
+        <form id="loginForm">
+            <div class="input-group">
+                <label><i class="fas fa-envelope"></i> Clinical Email</label>
+                <input type="email" id="email" placeholder="patient@safepulse.com" required style="width:100%; padding:1.2rem; border-radius:18px; border:1px solid #E2E8F0; background:#F8FAFC;">
+            </div>
+            <div class="input-group" style="margin-top: 1.5rem;">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <label><i class="fas fa-lock"></i> Password</label>
+                    <a href="forgot-password.html" style="font-size:0.75rem; color:var(--brand-blue); font-weight:700; text-decoration:none;">FORGOT?</a>
+                </div>
+                <input type="password" id="password" placeholder="••••••••" required style="width:100%; padding:1.2rem; border-radius:18px; border:1px solid #E2E8F0; background:#F8FAFC;">
+            </div>
+            
+            <button type="submit" class="btn-primary" style="margin-top: 2rem; background: var(--brand-navy);">VALIDATE IDENTITY</button>
+        </form>
+
+        <p style="text-align: center; margin-top: 2rem; color: #64748B; font-size: 0.9rem;">
+            New to SafePulse? <a href="signup.html" style="color: var(--brand-blue); font-weight: 800; text-decoration: none;">Create Records</a>
+        </p>
+
+        <div style="margin-top: 2.5rem; text-align: center; border-top: 1px solid #F1F5F9; padding-top: 1.5rem;">
+            <a href="index.html" style="font-size: 0.75rem; color: #94A3B8; font-weight: 700; text-decoration: none; text-transform: uppercase; letter-spacing: 1px;">← Switch Portal Role</a>
+        </div>
+    </div>
+
+    <script src="js/storage.js"></script>
+    <script>
+        // Auto-redirect if session active
+        if (DB.getCurrentUser()) {
+            window.location.href = 'dashboard.html';
+        }
+
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const email = document.getElementById('email').value;
+            const pass = document.getElementById('password').value;
+
+            const res = await DB.login(email, pass);
+            if (res.success) {
+                window.location.href = 'dashboard.html';
+            } else {
+                alert(res.message);
+            }
+        });
+    </script>
+</body>
+</html>

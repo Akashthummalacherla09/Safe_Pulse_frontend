@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/card_bg_brain"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="16dp"
+    android:orientation="vertical"
+    android:padding="20dp"
+    android:background="@drawable/bg_section_gray_light"> 
+    <!-- Background will be set programmatically -->
+
+    <TextView
+        android:id="@+id/card_title_brain"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Mediterranean Diet"
+        android:textColor="#1B5E20"
+        android:textSize="16sp"
+        android:textStyle="bold"
+        android:fontFamily="sans-serif-black"/>
+
+    <TextView
+        android:id="@+id/card_desc_brain"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:text="Rich in fruits, vegetables, fish, nuts, and olive oil. Reduces Alzheimer's risk by 40%."
+        android:textColor="#2E7D32"
+        android:textSize="14sp"
+        android:lineSpacingExtra="4dp"/>
+</LinearLayout>

@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SafePulse | Personal Prevention Guide</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .prevention-hero { background: linear-gradient(135deg, #0EA5E9 0%, #6366F1 100%); color:white; padding: 4rem 2rem; border-radius: 32px; margin-bottom: 3rem; text-align: center; }
+        .guide-card { background: white; border-radius: 24px; padding: 2.5rem; margin-bottom: 2rem; border: 1px solid #E2E8F0; }
+        .guide-card h3 { display: flex; align-items:center; gap: 1rem; font-size: 1.4rem; margin-bottom: 1.5rem; color:var(--brand-navy); }
+        .guide-card ul { list-style: none; padding-left: 0; }
+        .guide-card li { padding: 1rem; border-bottom: 1px solid #F1F5F9; display: flex; align-items: flex-start; gap: 1rem; font-size: 1rem; color: #475569; }
+        .guide-card li::before { content: "✓"; color: #10B981; font-weight: 900; }
+    </style>
+</head>
+<body style="background: #F8FAFC; padding: 2rem;">
+    <div class="stepper-container" style="max-width: 1000px;">
+        <a href="dashboard.html" class="btn-back" style="text-decoration:none; color:#64748B; font-weight:700; font-size:0.9rem; margin-bottom:2rem; display:inline-block;">← BACK TO DASHBOARD</a>
+
+        <header class="prevention-hero animate-fade">
+            <h1 id="diseaseTitle" style="color:white; font-size: 3rem; margin-bottom: 1rem;">Health Prevention</h1>
+            <p style="opacity: 0.9; font-size: 1.1rem; max-width: 600px; margin: 0 auto;">Personalized medical recommendations to lower your risk profile and improve health outcomes.</p>
+        </header>
+
+        <div class="grid-3" style="grid-template-columns: 1fr 1fr; align-items: start;">
+            <div class="guide-card animate-fade" style="animation-delay: 0.1s;">
+                <h3><i class="fas fa-carrot" style="color:var(--brand-orange);"></i> Dietary Management</h3>
+                <ul id="dietList">
+                   <!-- Filled by JS -->
+                </ul>
+            </div>
+
+            <div class="guide-card animate-fade" style="animation-delay: 0.2s;">
+                <h3><i class="fas fa-skating" style="color:var(--brand-blue);"></i> Lifestyle Adjustments</h3>
+                <ul id="lifestyleList">
+                   <!-- Filled by JS -->
+                </ul>
+            </div>
+        </div>
+
+        <div class="guide-card animate-fade" style="animation-delay: 0.3s; background: var(--brand-navy); color:white;">
+            <h3 style="color:white;"><i class="fas fa-user-md" style="color:var(--brand-blue);"></i> Clinical Next Steps</h3>
+            <p style="opacity: 0.8; line-height: 1.8; margin-bottom: 2rem;" id="clinicalSummary"></p>
+            <div style="display:flex; gap: 1.5rem;">
+                <button class="btn-primary" style="background:var(--brand-blue); width:auto; padding: 1rem 2rem;" onclick="alert('Simulation: Tele-Consultation Booked Successfully')">Consult an Expert</button>
+                <button class="btn-primary" style="background:rgba(255,255,255,0.1); width:auto; padding: 1rem 2rem;" onclick="window.print()">Print Health Plan</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const content = {
+            'heart': {
+                title: 'Heart Health Prevention',
+                diet: ['Follow a DASH or Mediterranean diet.', 'Limit sodium to <2300mg/day.', 'Increase fiber through leafy greens.', 'Avoid trans-fats and excessive red meat.'],
+                lifestyle: ['Engage in 150min aerobic activity weekly.', 'Maintain healthy Weight/BMI.', 'Complete smoking cessation therapy.', 'Practice stress management (Yoga/Zen).'],
+                clinical: 'Based on your cardiovascular profile, we recommend an annual Lipid Panel and Blood Pressure monitoring. If you scored in the Medium-High range, consider a Coronary Calcium Scan.'
+            },
+            'kidney': {
+                title: 'Renal Care & Prevention',
+                diet: ['Limit protein intake if eGFR is <60.', 'Restrict high-potassium foods (Bananas).', 'Reduce phosphorus (Dairy/Processed foods).', 'Drink 2.5L water daily (Unless fluid restricted).'],
+                lifestyle: ['Avoid NSAIDs like Ibuprofen/Naproxen.', 'Tight control of Blood Sugar levels.', 'Maintain Blood Pressure <130/80.', 'Quit smoking to improve renal blood flow.'],
+                clinical: 'Clinical status requires quarterly eGFR monitoring and Urine Albumin/Creatinine Ratio (UACR) tests. Consult a Nephrologist for biopsy if protein persists.'
+            },
+            'liver': {
+                title: 'Liver Shield Management',
+                diet: ['Zero Alcohol consumption.', 'Reduce High-Fructose Corn Syrup.', 'Increase Coffee intake (Protective effects).', 'Maintain a low glycemic index diet.'],
+                lifestyle: ['Vaccination for Hepatitis A & B.', 'Daily physical exercise (40min).', 'Avoid herbal supplements not verified by GPs.', 'Steady weight loss (0.5kg/week) if NAFLD.'],
+                clinical: 'Annual ultrasound of the RUQ (Right Upper Quadrant) is recommended for fatty change monitoring. Re-test ALT/AST levels in 3 months.'
+            },
+            'alzheimer': {
+                title: 'Neuro-Health Strategy',
+                diet: ['MIND Diet (Berries and Greens).', 'Omega-3 rich Fish (Salmon/Mackerel).', 'Vitamin B12 supplementation if over 65.', 'Avoid heavy metals (Aluminium/Mercury).'],
+                lifestyle: ['Cognitive training (Puzzles/New Language).', 'Deep sleep (7-9 hours) for brain detox.', 'Social engagement and group activity.', 'Control Hypertension (Risk Factor).'],
+                clinical: 'Baseline MMSE Score should be re-evaluated every 6 months. Consider ApoE4 genetic testing if family history is strong.'
+            },
+            'lung': {
+                title: 'Respiratory Protection',
+                diet: ['Anti-inflammatory foods (Ginger/Turmeric).', 'Hydration to thin mucus secretions.', 'Vitamin D for lung immune support.', 'Limit dairy if mucus production is high.'],
+                lifestyle: ['Immediate smoking cessation.', 'Avoid environmental pollutants (Radon/Dust).', 'Deep breathing exercises (Pranayama).', 'Use HEPA air purifiers at home.'],
+                clinical: 'Spirometry test annually for smokers. Low-dose CT scan if age >50 with significant smoking history.'
+            },
+            'cancer': {
+                title: 'Oncology Risk Prevention',
+                diet: ['High-fiber diet (Cruciferous vegetables).', 'Zero Processed Meats (IARC Class 1).', 'Alcohol restriction.', 'Daily sun exposure <15min without protection.'],
+                lifestyle: ['Daily physical activity (降低风险).', 'Limit radiation exposure.', 'Maintain Healthy BMI (Leptin control).', 'Stress reduction (Cortisol control).'],
+                clinical: 'Age-appropriate screenings (Mammogram, Colonoscopy, Pap Smear). Genetic counseling if positive for BRCA/Lynch markers.'
+            }
+        };
+
+        const params = new URLSearchParams(window.location.search);
+        const type = params.get('type') || 'heart';
+        const data = content[type] || content['heart'];
+
+        document.getElementById('diseaseTitle').innerText = data.title;
+        document.getElementById('dietList').innerHTML = data.diet.map(i => `<li>${i}</li>`).join('');
+        document.getElementById('lifestyleList').innerHTML = data.lifestyle.map(i => `<li>${i}</li>`).join('');
+        document.getElementById('clinicalSummary').innerText = data.clinical;
+    </script>
+</body>
+</html>

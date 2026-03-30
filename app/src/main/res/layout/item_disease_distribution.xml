@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="16dp">
+
+    <ImageView
+        android:id="@+id/dist_icon"
+        android:layout_width="32dp"
+        android:layout_height="32dp"
+        android:layout_centerVertical="true"
+        android:background="@drawable/bg_circle_icon_low"
+        android:padding="6dp"
+        android:src="@drawable/ic_heart_logo"
+        app:tint="#0EA5E9" />
+
+    <TextView
+        android:id="@+id/dist_name"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_centerVertical="true"
+        android:layout_marginStart="12dp"
+        android:layout_toEndOf="@id/dist_icon"
+        android:fontFamily="sans-serif-bold"
+        android:text="Heart"
+        android:textColor="#1F2B3E"
+        android:textSize="15sp" />
+
+    <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_alignParentEnd="true"
+        android:layout_centerVertical="true"
+        android:gravity="end"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/dist_count"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFamily="sans-serif-bold"
+            android:text="234"
+            android:textColor="#1F2B3E"
+            android:textSize="14sp" />
+
+        <TextView
+            android:id="@+id/dist_percent"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="28%"
+            android:textColor="#64748B"
+            android:textSize="11sp" />
+    </LinearLayout>
+
+    <ProgressBar
+        android:id="@+id/dist_progress"
+        style="@android:style/Widget.ProgressBar.Horizontal"
+        android:layout_width="match_parent"
+        android:layout_height="6dp"
+        android:layout_below="@id/dist_name"
+        android:layout_marginTop="8dp"
+        android:max="100"
+        android:progress="28"
+        android:progressDrawable="@drawable/progress_horizontal_blue" />
+
+</RelativeLayout>

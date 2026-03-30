@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+    <color name="splash_bg">#F8FAFC</color>
+    <color name="brand_dark">#0F172A</color>
+    <color name="dashboard_bg_dark">#0F172A</color>
+    <color name="brand_sparkle">#00E5FF</color>
+    <color name="brand_tagline">#64748B</color>
+    <color name="icon_heart_bg">#E1F5FE</color>
+    <color name="icon_pulse_bg">#FCE4EC</color>
+    <color name="icon_brain_bg">#F3E5F5</color>
+    <color name="icon_wind_bg">#E0F2F1</color>
+    <color name="role_user_start">#29B6F6</color>
+    <color name="role_user_end">#0288D1</color>
+    <color name="role_admin_start">#E040FB</color>
+    <color name="role_admin_end">#D500F9</color>
+    <color name="card_bg">#FFFFFF</color>
+    <color name="role_subtext">#64748B</color>
+    <color name="input_bg">#FFFFFF</color>
+    <color name="input_border">#E2E8F0</color>
+    <color name="text_hint">#94A3B8</color>
+    <color name="input_icon">#94A3B8</color>
+    <color name="text_link">#334155</color>
+    <color name="text_link_highlight">#0F172A</color>
+    <color name="score_increase">#00E676</color>
+    <color name="assess_kidney">#FF4081</color>
+    <color name="assess_heart">#29B6F6</color>
+    <color name="assess_lung">#1DE9B6</color>
+    <color name="assess_cancer">#E040FB</color>
+    <color name="assess_liver">#FFAB00</color>
+    <color name="assess_brain">#7C4DFF</color>
+    <color name="badge_low_bg">#E8F5E9</color>
+    <color name="badge_low_text">#2E7D32</color>
+    <color name="badge_med_bg">#FFF3E0</color>
+    <color name="badge_med_text">#EF6C00</color>
+    <color name="badge_high_bg">#FFEBEE</color>
+    <color name="badge_high_text">#D32F2F</color>
+    <color name="tip_bg">#00BCD4</color>
+    <color name="kidney_gradient_start">#FF5252</color>
+    <color name="kidney_gradient_end">#E040FB</color>
+    <color name="info_box_bg">#E3F2FD</color>
+    <color name="info_box_text">#1565C0</color>
+    <color name="check_item_bg">#F8F9FA</color>
+    <color name="check_icon">#00C853</color>
+    <color name="heart_gradient_start">#29B6F6</color>
+    <color name="heart_gradient_end">#0277BD</color>
+    <color name="heart_bullet">#039BE5</color>
+    <color name="btn_blue_bg">#03A9F4</color>
+    <color name="lung_gradient_start">#1DE9B6</color>
+    <color name="lung_gradient_end">#00BFA5</color>
+    <color name="lung_bullet">#00BFA5</color>
+    <color name="btn_green_bg">#00C853</color>
+    <color name="health_excellent">#10B981</color>
+    <color name="health_good">#F59E0B</color>
+    <color name="health_fair">#F97316</color>
+    <color name="health_poor">#EF4444</color>
+
+    <!-- Notification Specific Colors -->
+    <color name="notif_blue">#0EA5E9</color>
+    <color name="notif_pink">#EC4899</color>
+    <color name="notif_green">#10B981</color>
+    <color name="notif_orange">#F59E0B</color>
+    <color name="notif_purple">#8B5CF6</color>
+    <color name="notif_dark_card">#111827</color>
+    <!-- Brand Palettes -->
+    <color name="brand_blue">#0EA5E9</color>
+    <color name="brand_purple">#8B5CF6</color>
+
+    <color name="notif_off_track">#E2E8F0</color>
+    <color name="notif_off_thumb">#FFFFFF</color>
+</resources>

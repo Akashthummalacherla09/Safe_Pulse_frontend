@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SafePulse | Secure Verification</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .auth-card { max-width: 480px; width: 95%; margin: 2rem; }
+        .input-group { margin-bottom: 2rem; display: flex; flex-direction: column; }
+        .input-group label { display: flex; align-items: center; gap: 0.8rem; font-weight: 800; font-size: 0.85rem; color: #64748B; margin-bottom: 0.8rem; text-transform: uppercase; letter-spacing: 0.5px; }
+        .input-group label i { color: var(--brand-blue); font-size: 1rem; width: 20px; text-align: center; }
+        .input-group input { width: 100%; padding: 1.2rem; border-radius: 18px; border: 1px solid #E2E8F0; background: #F8FAFC; font-family: inherit; font-size: 1.5rem; font-weight: 900; color: var(--brand-navy); text-align: center; letter-spacing: 12px; transition: all 0.2s; }
+        .input-group input:focus { outline: none; border-color: var(--brand-blue); background: white; box-shadow: 0 0 0 4px rgba(14, 165, 233, 0.1); }
+        .btn-primary { width: 100%; padding: 1.2rem; border-radius: 18px; border: none; background: var(--brand-navy); color: white; font-weight: 900; font-size: 1rem; letter-spacing: 1px; cursor: pointer; transition: all 0.3s; margin-top: 1rem; }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 10px 20px rgba(15, 23, 42, 0.1); }
+    </style>
+</head>
+<body class="auth-container">
+    <div class="auth-card animate-fade">
+        <div style="text-align: center; margin-bottom: 2.5rem;">
+            <svg width="70" height="70" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style="margin-bottom: 1.5rem;">
+                <path d="M12 2L4 5V11.09C4 16.14 7.41 20.85 12 22C16.59 20.85 20 16.14 20 11.09V5L12 2Z" fill="#0F172A"/>
+                <circle cx="12" cy="12" r="3" fill="#0EA5E9"/>
+            </svg>
+            <h1 style="color: var(--brand-navy); font-size: 2.4rem; font-weight: 900; letter-spacing: -2px; margin-bottom: 0.5rem;">Verify OTP</h1>
+            <p style="color: #64748B; font-weight: 500;">Enter the 6-digit code sent to your email</p>
+        </div>
+
+        <form id="otpForm">
+            <div class="input-group">
+                <label><i class="fas fa-key"></i> Passcode</label>
+                <input type="text" id="otp" placeholder="000000" maxlength="6" required>
+            </div>
+            
+            <button type="submit" class="btn-primary">VERIFY SECURITY CODE</button>
+        </form>
+
+        <p style="text-align: center; margin-top: 2rem; color: #64748B; font-size: 0.9rem;">
+            Didn't receive the code? <a href="javascript:void(0)" onclick="alert('OTP Resent Successfully.')" style="color: var(--brand-blue); font-weight: 800; text-decoration: none;">Resend OTP</a>
+        </p>
+
+        <div style="margin-top: 2.5rem; text-align: center; border-top: 1px solid #F1F5F9; padding-top: 1.5rem;">
+            <a href="forgot-password.html" style="font-size: 0.75rem; color: #94A3B8; font-weight: 700; text-decoration: none; text-transform: uppercase; letter-spacing: 1px;">← Re-enter Email</a>
+        </div>
+    </div>
+
+    <script src="js/storage.js"></script>
+    <script>
+        document.getElementById('otpForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const otp = document.getElementById('otp').value;
+            if (otp.length < 6) {
+                alert('Please enter a valid 6-digit verification code.');
+                return;
+            }
+            // For simulation, any 6-digit code works
+            localStorage.setItem('verified_otp', otp);
+            window.location.href = 'reset-password.html';
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SafePulse | Cancer Risk Assessment</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body style="background: #F1F5F9; padding: 2rem;">
+    <div class="stepper-container">
+        <a href="../dashboard.html" class="btn-back" style="text-decoration:none; color:#64748B; font-weight:700; font-size:0.9rem; margin-bottom:2rem; display:inline-block;">← DISCARD & EXIT</a>
+        <div class="step-card animate-fade">
+            <div class="step-header">
+                <div class="icon-box bg-cancer"><i class="fas fa-biohazard"></i></div>
+                <h1 style="margin-top: 1rem;">Cancer Risk Assessment</h1>
+                <p style="color: #64748B;">Global Oncology Screening Framework (WHO Standards)</p>
+            </div>
+            <form id="assessmentForm">
+                <div class="form-group"><label class="input-label">Clinical Stage (If diagnosed)</label><select id="stage" class="form-input" required><option value="1">Stage I (Localized)</option><option value="2">Stage II (Regional)</option><option value="3">Stage III (Advanced Locoregional)</option><option value="4">Stage IV (Metastatic)</option></select></div>
+                <div class="form-group"><label class="input-label">Known Family Genetics (BRCA, etc)?</label><select id="gene" class="form-input" required><option value="no">No History</option><option value="yes">Positive Markers</option></select></div>
+                <div class="form-group"><label class="input-label">High Environmental Risk (Radiation/Asbestos)?</label><select id="env" class="form-input" required><option value="no">Low Exposure</option><option value="yes">Frequent Exposure</option></select></div>
+                <div style="margin-top: 4rem;"><button type="submit" class="btn-primary" style="background: var(--brand-purple); height: 60px; font-size: 1.1rem; border-radius: 20px;">Execute Risk Assessment <i class="fas fa-arrow-right" style="margin-left: 10px;"></i></button></div>
+            </form>
+        </div>
+    </div>
+    <div id="resultModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(15,23,42,0.95); z-index:1000; align-items:center; justify-content:center; color:white; padding: 2rem;">
+        <div style="max-width: 500px; text-align: center; width: 100%;">
+            <div id="resultIcon" class="icon-box" style="width:100px; height:100px; border-radius:30px; margin: 0 auto 2rem; font-size: 3rem;"></div>
+            <h1 id="resultTitle" style="color:white; font-size: 2.2rem; margin-bottom: 0.5rem;">Result</h1>
+            <p id="resultBadge" class="badge" style="display:inline-block; margin-bottom: 2rem; padding: 8px 24px; font-size: 1rem;"></p>
+            <div class="dashboard-card" style="background:#1E293B; border:none; padding: 2rem; text-align: left; margin-bottom: 2.5rem;"><p id="resultText" style="line-height: 1.6; opacity: 0.9;"></p></div>
+            <button onclick="window.location.href='../dashboard.html'" class="btn-primary">Return to Dashboard</button>
+        </div>
+    </div>
+    <script src="../js/storage.js"></script>
+    <script src="../js/assessment.js"></script>
+    <script>
+        document.getElementById('assessmentForm').onsubmit = (e) => {
+            e.preventDefault();
+            const res = AssessmentEngine.calculateCancer(parseInt(document.getElementById('stage').value), document.getElementById('gene').value, document.getElementById('env').value);
+            DB.saveReport('Cancer', res.score, res.risk, { "Stage": document.getElementById('stage').value, "Genetics": document.getElementById('gene').value });
+            const modal = document.getElementById('resultModal'); document.getElementById('resultTitle').innerText = res.risk; document.getElementById('resultBadge').innerText = res.level;
+            document.getElementById('resultBadge').className = 'badge ' + (res.risk.includes('High') ? 'badge-high' : 'badge-low');
+            document.getElementById('resultIcon').className = 'icon-box ' + (res.risk.includes('High') ? 'bg-kidney' : 'bg-cancer');
+            document.getElementById('resultText').innerText = res.risk.includes('High') ? "Critical risk profile. Specialized oncology consultation mandatory." : "Patient profile is stable with standard monitoring.";
+            modal.style.display = 'flex';
+        };
+    </script>
+</body>
+</html>

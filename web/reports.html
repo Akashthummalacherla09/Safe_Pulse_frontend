@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SafePulse | Health Reports</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
+    <style>
+        .report-card { background: white; border-radius: 24px; padding: 2rem; border: 1px solid #E2E8F0; margin-bottom: 1.5rem; transition: transform 0.2s; }
+        .report-card:hover { transform: translateY(-4px); box-shadow: 0 10px 30px rgba(0,0,0,0.05); }
+        .badge { padding: 0.4rem 1rem; border-radius: 12px; font-size: 0.85rem; display: inline-block; }
+        .badge-low { background: rgba(16, 185, 129, 0.1); color: #10B981; }
+        .badge-med { background: rgba(245, 158, 11, 0.1); color: #F59E0B; }
+        .badge-high { background: rgba(239, 68, 68, 0.1); color: #EF4444; }
+    </style>
+</head>
+<body style="background: #F8FAFC;">
+    <div class="dashboard-layout">
+        <aside class="sidebar">
+            <div style="display:flex; align-items:center; gap: 0.8rem; margin-bottom: 3rem;">
+                <svg width="40" height="40" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M12 2L4 5V11.09C4 16.14 7.41 20.85 12 22C16.59 20.85 20 16.14 20 11.09V5L12 2Z" fill="#0F172A"/>
+                    <path d="M7 12H9L10.5 8L12.5 16L14 12H17" stroke="#0EA5E9" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                <span style="font-weight: 950; font-size: 1.5rem; color: #0F172A; letter-spacing: -1px;">SafePulse</span>
+            </div>
+
+            <nav style="flex: 1;">
+                <a href="dashboard.html" class="nav-item"><i class="fas fa-th-large"></i> Dashboard</a>
+                <a href="assessments.html" class="nav-item"><i class="fas fa-stethoscope"></i> Diagnostics</a>
+                <a href="reports.html" class="nav-item active"><i class="fas fa-file-invoice"></i> Clinical Reports</a>
+                <a href="tracker.html" class="nav-item"><i class="fas fa-calendar-check"></i> Daily Tracker</a>
+                <a href="trends.html" class="nav-item"><i class="fas fa-chart-line"></i> Personal Trends</a>
+                <div class="nav-divider" style="height: 1px; background: #E2E8F0; margin: 1.5rem 0;"></div>
+                <a href="profile.html" class="nav-item"><i class="fas fa-user-circle"></i> Profile Identity</a>
+                <a href="settings.html" class="nav-item"><i class="fas fa-cog"></i> Settings</a>
+            </nav>
+
+            <a href="javascript:void(0)" onclick="DB.logout()" class="nav-item" style="color:var(--brand-red); margin-top: auto;">
+                <i class="fas fa-sign-out-alt"></i> Logout
+            </a>
+        </aside>
+
+        <main class="main-content">
+            <header style="margin-bottom: 2.5rem;">
+                <h1>Diagnostic History</h1>
+                <p style="color:#64748B;">Official clinical records from all completed assessments</p>
+            </header>
+
+            <div id="reportsContainer">
+                <!-- Filled by JS -->
+            </div>
+
+            <div id="noData" style="display:none; text-align:center; padding: 6rem;">
+                <i class="fas fa-folder-open" style="font-size: 4rem; color: #E2E8F0; margin-bottom: 1.5rem; display:block;"></i>
+                <h3 style="color:#94A3B8;">No health reports found yet.</h3>
+                <p style="color:#64748B; margin-top: 0.5rem;">Complete your first health assessment to see results here.</p>
+            </div>
+        </main>
+    </div>
+
+    <!-- Details Overlay -->
+    <div id="detailsOverlay" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(15,23,42,0.95); z-index:1000; align-items:center; justify-content:center; color:white; padding: 2rem;">
+        <div style="max-width: 600px; width: 100%;">
+            <h2 id="modalTitle" style="color:white; font-size: 2rem; margin-bottom: 1.5rem;">Analysis Details</h2>
+            <div id="modalContent" class="dashboard-card" style="background:#1E293B; border:none; padding: 2rem; color:rgba(255,255,255,0.9);"></div>
+            <button onclick="document.getElementById('detailsOverlay').style.display='none'" class="btn-primary" style="margin-top:2rem;">Close Analysis</button>
+        </div>
+    </div>
+
+    <script src="js/storage.js"></script>
+    <script src="js/pdf-generator.js"></script>
+    <script>
+        window.downloadPDF = async (id) => {
+            const reports = await DB.getUserReports();
+            const r = reports.find(item => item.id === id);
+            if (r) PDFGenerator.downloadReport(r);
+        };
+        const user = DB.getCurrentUser();
+        if (!user) window.location.href = 'login.html';
+
+        function getModuleUI(module) {
+            const moduleName = module.charAt(0).toUpperCase() + module.slice(1);
+            const configs = {
+                'Heart': { icon: '<i class="fas fa-heart-pulse"></i>', color: '#29B6F6', bg: 'rgba(41, 182, 246, 0.05)' },
+                'Kidney': { icon: '<i class="fas fa-filter"></i>', color: '#FF4081', bg: 'rgba(255, 64, 129, 0.05)' },
+                'Brain': { icon: '<i class="fas fa-brain"></i>', color: '#7C4DFF', bg: 'rgba(124, 77, 255, 0.05)' },
+                'Lung': { icon: '<i class="fas fa-lungs"></i>', color: '#1DE9B6', bg: 'rgba(29, 233, 182, 0.05)' },
+                'Liver': { icon: '<i class="fas fa-microscope"></i>', color: '#FFAB00', bg: 'rgba(255, 171, 0, 0.05)' },
+                'Cancer': { icon: '<i class="fas fa-pills"></i>', color: '#E040FB', bg: 'rgba(224, 64, 251, 0.05)' }
+            };
+            return configs[moduleName] || { icon: '<i class="fas fa-file-waveform"></i>', color: '#0EA5E9', bg: 'rgba(14, 165, 233, 0.05)' };
+        }
+
+        function getRiskBadge(risk) {
+            if (!risk) return 'badge-low';
+            const r = risk.toLowerCase();
+            if (r.includes('low') || r.includes('normal') || r.includes('safe') || r.includes('mild')) return 'badge-low';
+            if (r.includes('med') || r.includes('mod') || r.includes('caution') || r.includes('high')) {
+                if(r.includes('high') && !r.includes('very')) return 'badge-high';
+                return 'badge-med';
+            }
+            return 'badge-high';
+        }
+
+        async function renderReports() {
+            const allReports = await DB.getUserReports();
+            if (!allReports || typeof allReports.filter !== 'function') {
+                console.error("Invalid response from server", allReports);
+                document.getElementById('noData').style.display = 'block';
+                document.getElementById('reportsContainer').innerHTML = '';
+                return;
+            }
+            const reports = allReports.filter(r => {
+                const type = r.assessment_type || r.module;
+                return type && type !== 'DailyTracker';
+            });
+            const container = document.getElementById('reportsContainer');
+            const noData = document.getElementById('noData');
+
+            if (reports.length === 0) {
+                noData.style.display = 'block';
+                container.innerHTML = '';
+                return;
+            }
+
+            noData.style.display = 'none';
+            container.innerHTML = reports.map(r => {
+                const typeStr = r.assessment_type || r.module || 'Unknown';
+                const ui = getModuleUI(typeStr);
+                const titleStr = typeStr.charAt(0).toUpperCase() + typeStr.slice(1);
+                const riskLevel = r.results && r.results.riskLevel ? r.results.riskLevel : (r.results && r.results.status ? r.results.status : (r.risk || 'Unknown'));
+                
+                return `
+                <div class="report-card animate-fade">
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <div style="display:flex; align-items:center; gap: 1.5rem;">
+                            <div style="width:60px; height:60px; border-radius:18px; background:${ui.bg}; border: 2px solid #F1F5F9; display:flex; align-items:center; justify-content:center; color:${ui.color}; font-size:1.8rem;">
+                                ${ui.icon}
+                            </div>
+                            <div>
+                                <div style="font-weight:900; font-size:1.2rem; color:var(--brand-navy);">${titleStr === 'Brain' ? "Neuro" : titleStr} Assessment</div>
+                                <div style="font-size: 0.8rem; color: #64748B; margin-top: 4px;">Assessed: ${new Date(r.timestamp).toLocaleString()}</div>
+                            </div>
+                        </div>
+                        <div style="text-align: right;">
+                            <div class="badge ${getRiskBadge(riskLevel)}" style="margin-bottom: 0.8rem; font-weight: 800;">${riskLevel}</div>
+                            <div style="display:flex; gap: 0.8rem;">
+                                <button class="btn-primary" style="width:auto; padding: 0.6rem 1.2rem; font-size: 0.8rem; background: var(--brand-navy);" onclick="showDetails(${r.id})">VIEW DETAILS</button>
+                                <button class="btn-primary" style="width:auto; padding: 0.6rem 1.2rem; font-size: 0.8rem; background: white; color: var(--brand-navy); border: 1px solid #E2E8F0;" onclick="window.downloadPDF(${r.id})"><i class="fas fa-download"></i></button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                `;
+            }).join('');
+        }
+
+        window.showDetails = async (id) => {
+            const allReports = await DB.getUserReports();
+            const r = allReports.find(rep => rep.id === id);
+            if (!r) return;
+            
+            const typeStr = r.assessment_type || r.module || 'Unknown';
+            const titleStr = typeStr.charAt(0).toUpperCase() + typeStr.slice(1);
+            document.getElementById('modalTitle').innerText = titleStr + ' Analysis';
+            let html = `<div style="display:grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">`;
+            
+            const payloadData = r.inputs || r.details;
+            if (payloadData) {
+                for (const [key, val] of Object.entries(payloadData)) {
+                    html += `<div><div style="font-size:0.7rem; color:#94A3B8; text-transform:uppercase;">${key}</div><div style="font-weight:700;">${val}</div></div>`;
+                }
+            } else {
+                html += `<div style="grid-column: span 2; color:#94A3B8;">No clinical inputs recorded for this assessment.</div>`;
+            }
+            html += `</div>`;
+            document.getElementById('modalContent').innerHTML = html;
+            document.getElementById('detailsOverlay').style.display = 'flex';
+        };
+
+        renderReports();
+    </script>
+</body>
+</html>

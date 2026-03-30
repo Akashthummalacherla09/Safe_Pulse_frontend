@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SafePulse | Personal Health Identity</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .input-group { margin-bottom: 2rem; display: flex; flex-direction: column; }
+        .input-group label { display: flex; align-items: center; gap: 0.8rem; font-weight: 800; font-size: 0.85rem; color: #64748B; margin-bottom: 0.8rem; text-transform: uppercase; letter-spacing: 0.5px; }
+        .input-group label i { color: var(--brand-blue); font-size: 1rem; width: 20px; text-align: center; }
+        .input-group input, .input-group select, .input-group textarea { width: 100%; padding: 1.2rem; border-radius: 18px; border: 1px solid #E2E8F0; background: #F8FAFC; font-family: inherit; font-size: 1rem; font-weight: 600; color: var(--brand-navy); transition: all 0.2s; }
+        .input-group input:focus, .input-group select:focus, .input-group textarea:focus { outline: none; border-color: var(--brand-blue); background: white; box-shadow: 0 0 0 4px rgba(14, 165, 233, 0.1); }
+        .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 2.5rem; }
+        @media (max-width: 768px) { .grid-2 { grid-template-columns: 1fr; } .input-group { grid-column: span 1 !important; } }
+    </style>
+</head>
+<    <div class="dashboard-layout">
+        <aside class="sidebar">
+            <div style="display:flex; align-items:center; gap: 0.8rem; margin-bottom: 3rem;">
+                <svg width="40" height="40" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M12 2L4 5V11.09C4 16.14 7.41 20.85 12 22C16.59 20.85 20 16.14 20 11.09V5L12 2Z" fill="#0F172A"/>
+                    <path d="M7 12H9L10.5 8L12.5 16L14 12H17" stroke="#0EA5E9" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                <span style="font-weight: 950; font-size: 1.5rem; color: #0F172A; letter-spacing: -1px;">SafePulse</span>
+            </div>
+
+            <nav style="flex: 1;">
+                <a href="dashboard.html" class="nav-item"><i class="fas fa-th-large"></i> Dashboard</a>
+                <a href="assessments.html" class="nav-item"><i class="fas fa-stethoscope"></i> Diagnostics</a>
+                <a href="reports.html" class="nav-item"><i class="fas fa-file-invoice"></i> Clinical Reports</a>
+                <a href="tracker.html" class="nav-item"><i class="fas fa-calendar-check"></i> Daily Tracker</a>
+                <a href="trends.html" class="nav-item"><i class="fas fa-chart-line"></i> Personal Trends</a>
+                <div class="nav-divider" style="height: 1px; background: #E2E8F0; margin: 1.5rem 0;"></div>
+                <a href="profile.html" class="nav-item active"><i class="fas fa-user-circle"></i> Profile Identity</a>
+                <a href="settings.html" class="nav-item"><i class="fas fa-cog"></i> Settings</a>
+            </nav>
+
+            <a href="javascript:void(0)" onclick="DB.logout()" class="nav-item" style="color:var(--brand-red); margin-top: auto;">
+                <i class="fas fa-sign-out-alt"></i> Logout
+            </a>
+        </aside>
+
+        <main class="main-content">
+            <header style="margin-bottom: 2.5rem;">
+                <h1>Patient Identity Portal</h1>
+                <p style="color:#64748B;">Clinical records and personal metadata synchronization</p>
+            </header>
+
+            <div class="dashboard-card animate-fade" style="padding: 3rem; background: white; border-radius: 32px; box-shadow: 0 20px 50px rgba(15, 23, 42, 0.05); border: 1px solid #E2E8F0;">
+                <div style="display:flex; align-items:center; gap: 2rem; margin-bottom: 3.5rem;">
+                    <div id="profileAvatar" style="width:105px; height:105px; border-radius:32px; background: white; display:flex; align-items:center; justify-content:center; box-shadow: 0 15px 35px rgba(15, 23, 42, 0.08); color: var(--brand-blue); font-size: 3rem; font-weight: 950; text-transform: uppercase; border: 1.5px solid #F1F5F9;">
+                        U
+                    </div>
+                    <div>
+                        <h2 id="userNameDisplay" style="font-size: 2.3rem; color: var(--brand-navy); margin-bottom: 0.3rem; letter-spacing: -1px; font-weight:950;">Health Record</h2>
+                        <p style="color:#64748B; font-weight:600;"><i class="fas fa-id-card-clip" style="color:var(--brand-blue);"></i> Unique Health Identifier: <span id="userIdDisplay" style="color:var(--brand-blue); font-weight:900;">#SP-0000</span></p>
+                    </div>
+                </div>
+
+                <form id="profileForm" class="grid-2" style="gap: 2.5rem; grid-column-gap: 4rem;">
+                    <div class="input-group">
+                        <label><i class="fas fa-hospital-user"></i> Full Legal Name</label>
+                        <input type="text" id="pName" placeholder="Full Name" required>
+                    </div>
+                    <div class="input-group">
+                        <label><i class="fas fa-envelope-open-text"></i> Clinical Email Address</label>
+                        <input type="email" id="pEmail" disabled style="background:#F1F5F9; cursor:not-allowed;">
+                    </div>
+                    <div class="input-group">
+                        <label><i class="fas fa-phone"></i> Contact Number</label>
+                        <input type="tel" id="pPhone" placeholder="+91 00000 00000">
+                    </div>
+                    <div class="input-group">
+                        <label><i class="fas fa-calendar-alt"></i> Date of Birth</label>
+                        <input type="date" id="pDob">
+                    </div>
+                    <div class="input-group">
+                        <label><i class="fas fa-venus-mars"></i> Clinical Gender</label>
+                        <select id="pGender">
+                            <option value="">Select Gender</option>
+                            <option value="Male">Male</option>
+                            <option value="Female">Female</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <label><i class="fas fa-truck-medical"></i> Emergency Contact</label>
+                        <input type="tel" id="pEmergency" placeholder="Guardian Phone">
+                    </div>
+                    <div class="input-group" style="grid-column: span 2;">
+                        <label><i class="fas fa-map-location-dot"></i> Primary Residential Address</label>
+                        <textarea id="pAddress" rows="3" style="width:100%; padding: 1.2rem; border-radius: 20px; border: 1px solid #E2E8F0; font-family: inherit; resize: none;"></textarea>
+                    </div>
+                    <div style="grid-column: span 2; display: flex; gap: 1.5rem; margin-top: 1.5rem;">
+                        <button type="submit" class="btn-primary" style="background:var(--brand-navy); flex:1;">SYNCHRONIZE CLINICAL PROFILE</button>
+                    </div>
+                </form>
+            </div>
+        </main>
+    </div>
+>
+
+    <script src="js/storage.js"></script>
+    <script>
+        const user = DB.getCurrentUser();
+        if (!user) window.location.href = 'login.html';
+
+        // Load existing data
+        document.getElementById('userNameDisplay').innerText = user.name || "Patient Record";
+        document.getElementById('profileAvatar').innerText = (user.name || "P").charAt(0).toUpperCase();
+        document.getElementById('userIdDisplay').innerText = `#SP-${user.id.toString().substring(0,6).toUpperCase()}`;
+        document.getElementById('pName').value = user.name || "";
+        document.getElementById('pEmail').value = user.email || "";
+        document.getElementById('pPhone').value = user.phone || "";
+        document.getElementById('pDob').value = user.dob || "";
+        document.getElementById('pGender').value = user.gender || "";
+        document.getElementById('pEmergency').value = user.emergency_contact || "";
+        document.getElementById('pAddress').value = user.address || "";
+
+        document.getElementById('profileForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const updated = {
+                ...user,
+                name: document.getElementById('pName').value,
+                phone: document.getElementById('pPhone').value,
+                dob: document.getElementById('pDob').value,
+                gender: document.getElementById('pGender').value,
+                emergency_contact: document.getElementById('pEmergency').value,
+                address: document.getElementById('pAddress').value
+            };
+
+            const users = JSON.parse(localStorage.getItem('users') || '[]');
+            const idx = users.findIndex(u => u.id === user.id);
+            if (idx !== -1) {
+                users[idx] = updated;
+                localStorage.setItem('users', JSON.stringify(users));
+                localStorage.setItem('currentUser', JSON.stringify(updated));
+                alert('Clinical Profile Synchronized Successfully!');
+                window.location.href = 'dashboard.html';
+            }
+        });
+    </script>
+</body>
+</html>

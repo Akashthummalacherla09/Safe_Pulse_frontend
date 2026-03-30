@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SafePulse | Choose Role</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        .role-wrapper {
+            display: flex;
+            gap: 2rem;
+            margin-top: 1rem;
+        }
+
+        .role-card {
+            flex: 1;
+            background: white;
+            padding: 2.5rem;
+            border-radius: 28px;
+            text-align: center;
+            border: 2px solid transparent;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            text-decoration: none;
+            color: var(--brand-navy);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+        }
+
+        .role-card:hover { border-color: var(--brand-blue); transform: scale(1.05); box-shadow: 0 20px 30px rgba(0,0,0,0.1); }
+        .role-card.admin:hover { border-color: var(--brand-purple); }
+
+        .role-icon {
+            width: 80px;
+            height: 80px;
+            background: #E0F2FE;
+            color: var(--brand-blue);
+            border-radius: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            margin: 0 auto 1.5rem;
+        }
+
+        .role-card.admin .role-icon { background: #F3E8FF; color: var(--brand-purple); }
+    </style>
+</head>
+<body class="auth-container">
+    <div class="auth-card animate-fade" style="max-width: 600px;">
+        <div style="text-align: center; margin-bottom: 4rem;">
+            <svg width="100" height="100" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style="margin-bottom: 1.5rem;">
+                <path d="M12 2L4 5V11.09C4 16.14 7.41 20.85 12 22C16.59 20.85 20 16.14 20 11.09V5L12 2Z" fill="var(--brand-navy)"/>
+                <path d="M7 12H9L10.5 8L12.5 16L14 12H17" stroke="#0EA5E9" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <h1 style="color: var(--brand-navy); font-size: 4rem; letter-spacing: -2.5px; font-weight: 950;">SafePulse</h1>
+            <p style="color: #64748B; font-size: 1.15rem; font-weight: 600;">Secure Health Monitoring & Diagnostic Portal</p>
+        </div>
+
+        <div class="role-wrapper">
+            <a href="login.html" class="role-card user">
+                <div class="role-icon"><i class="fas fa-user"></i></div>
+                <h3>Patient Portal</h3>
+                <p style="font-size: 0.8rem; color: #64748B; margin-top: 0.5rem;">Access health assessments & personal reports</p>
+            </a>
+
+            <a href="admin/login.html" class="role-card admin">
+                <div class="role-icon"><i class="fas fa-user-shield"></i></div>
+                <h3>Admin Portal</h3>
+                <p style="font-size: 0.8rem; color: #64748B; margin-top: 0.5rem;">Manage users, platform analytics & global reports</p>
+            </a>
+        </div>
+
+        <p style="text-align: center; margin-top: 2rem; font-size: 0.85rem; color: #94A3B8;">
+            Advanced Health Analytics Platform &copy; 2026
+        </p>
+    </div>
+    <script src="js/storage.js"></script>
+    <script>
+        if (DB.getCurrentUser()) {
+            window.location.href = 'dashboard.html';
+        }
+    </script>
+</body>
+</html>

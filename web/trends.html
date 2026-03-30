@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SafePulse | Personal Health Trends</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        .trend-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem; }
+        .chart-card { background: white; border-radius: 24px; padding: 1.5rem; border: 1px solid #E2E8F0; }
+        .chart-header { display:flex; justify-content:space-between; margin-bottom: 1rem; align-items: center; }
+        .current-stat { font-weight: 800; font-size: 1.2rem; }
+        .chart-container { height: 180px; position: relative; }
+    </style>
+</head>
+<body style="background: #F8FAFC;">
+    <div class="dashboard-layout">
+        <aside class="sidebar">
+            <div style="display:flex; align-items:center; gap: 0.8rem; margin-bottom: 3rem;">
+                <svg width="40" height="40" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M12 2L4 5V11.09C4 16.14 7.41 20.85 12 22C16.59 20.85 20 16.14 20 11.09V5L12 2Z" fill="#0F172A"/>
+                    <path d="M7 12H9L10.5 8L12.5 16L14 12H17" stroke="#0EA5E9" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                <span style="font-weight: 950; font-size: 1.5rem; color: #0F172A; letter-spacing: -1px;">SafePulse</span>
+            </div>
+
+            <nav style="flex: 1;">
+                <a href="dashboard.html" class="nav-item"><i class="fas fa-th-large"></i> Dashboard</a>
+                <a href="assessments.html" class="nav-item"><i class="fas fa-stethoscope"></i> Diagnostics</a>
+                <a href="reports.html" class="nav-item"><i class="fas fa-file-invoice"></i> Clinical Reports</a>
+                <a href="tracker.html" class="nav-item"><i class="fas fa-calendar-check"></i> Daily Tracker</a>
+                <a href="trends.html" class="nav-item active"><i class="fas fa-chart-line"></i> Personal Trends</a>
+                <div class="nav-divider" style="height: 1px; background: #E2E8F0; margin: 1.5rem 0;"></div>
+                <a href="profile.html" class="nav-item"><i class="fas fa-user-circle"></i> Profile Identity</a>
+                <a href="settings.html" class="nav-item"><i class="fas fa-cog"></i> Settings</a>
+            </nav>
+
+            <a href="javascript:void(0)" onclick="DB.logout()" class="nav-item" style="color:var(--brand-red); margin-top: auto;">
+                <i class="fas fa-sign-out-alt"></i> Logout
+            </a>
+        </aside>
+
+        <main class="main-content">
+            <header style="margin-bottom: 2.5rem;">
+                <h1>Pulse Analytics</h1>
+                <p style="color:#64748B;">Clinical synchronization (Last 7 Days) for your universal SafePulse profile</p>
+            </header>
+
+            <div class="trend-grid animate-fade">
+                <!-- Water Chart -->
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <div style="font-size: 0.75rem; color:#64748B; font-weight:700; text-transform:uppercase;">Water Intake (L)</div>
+                        <div id="waterStat" class="current-stat" style="color: #1E88E5;">0.0L</div>
+                    </div>
+                    <div class="chart-container"><canvas id="chartWater"></canvas></div>
+                </div>
+
+                <!-- Steps Chart -->
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <div style="font-size: 0.75rem; color:#64748B; font-weight:700; text-transform:uppercase;">Steps Tracking</div>
+                        <div id="stepsStat" class="current-stat" style="color: #7C4DFF;">0</div>
+                    </div>
+                    <div class="chart-container"><canvas id="chartSteps"></canvas></div>
+                </div>
+
+                <!-- Sleep Chart -->
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <div style="font-size: 0.75rem; color:#64748B; font-weight:700; text-transform:uppercase;">Sleep Cycles (H)</div>
+                        <div id="sleepStat" class="current-stat" style="color: #0891B2;">0h</div>
+                    </div>
+                    <div class="chart-container"><canvas id="chartSleep"></canvas></div>
+                </div>
+
+                <!-- Weight Chart -->
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <div style="font-size: 0.75rem; color:#64748B; font-weight:700; text-transform:uppercase;">Body Weight (kg)</div>
+                        <div id="weightStat" class="current-stat" style="color: #DB2777;">0kg</div>
+                    </div>
+                    <div class="chart-container"><canvas id="chartWeight"></canvas></div>
+                </div>
+
+                <!-- Calories Chart -->
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <div style="font-size: 0.75rem; color:#64748B; font-weight:700; text-transform:uppercase;">Calorie Intake</div>
+                        <div id="calStat" class="current-stat" style="color: #F59E0B;">0</div>
+                    </div>
+                    <div class="chart-container"><canvas id="chartCalories"></canvas></div>
+                </div>
+
+                <!-- BP Chart -->
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <div style="font-size: 0.75rem; color:#64748B; font-weight:700; text-transform:uppercase;">Blood Pressure</div>
+                        <div id="bpStat" class="current-stat" style="color: #EF4444;">--/--</div>
+                    </div>
+                    <div class="chart-container"><canvas id="chartBP"></canvas></div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="js/storage.js"></script>
+    <script>
+        (async () => {
+            const user = DB.getCurrentUser();
+            if (!user) {
+                window.location.href = 'login.html';
+                return;
+            }
+
+            const trends = await DB.getTrends(7);
+            const labels = trends.labels;
+
+            function createChart(id, label, data, color) {
+                new Chart(document.getElementById(id), {
+                    type: 'bar',
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            label: label,
+                            data: data,
+                            backgroundColor: color,
+                            borderRadius: 8,
+                            barThickness: 15
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { display: false } },
+                        scales: {
+                            y: { beginAtZero: true, grid: { color: '#F1F5F9' }, border: { display: false } },
+                            x: { grid: { display: false }, border: { display: false } }
+                        }
+                    }
+                });
+            }
+
+            // Initialize Stats
+            const latestIdx = trends.labels.length - 1;
+            if (latestIdx >= 0) {
+                document.getElementById('waterStat').innerText = trends.water[latestIdx].toFixed(1) + 'L';
+                document.getElementById('stepsStat').innerText = trends.steps[latestIdx].toLocaleString();
+                document.getElementById('sleepStat').innerText = trends.sleep[latestIdx] + 'h';
+                document.getElementById('weightStat').innerText = trends.weight[latestIdx] + 'kg';
+                document.getElementById('calStat').innerText = trends.calories[latestIdx] + ' kcal';
+                document.getElementById('bpStat').innerText = trends.systolic[latestIdx] > 0 ? trends.systolic[latestIdx] + '/80' : '--/--';
+            }
+
+            // Render 6 Charts
+            createChart('chartWater', 'Water', trends.water, '#1E88E5');
+            createChart('chartSteps', 'Steps', trends.steps, '#7C4DFF');
+            createChart('chartSleep', 'Sleep', trends.sleep, '#0891B2');
+            createChart('chartWeight', 'Weight', trends.weight, '#DB2777');
+            createChart('chartCalories', 'Calories', trends.calories, '#F59E0B');
+            createChart('chartBP', 'Systolic', trends.systolic, '#EF4444');
+        })();
+    </script>
+</body>
+</html>

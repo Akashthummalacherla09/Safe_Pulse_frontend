@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SafePulse | Admin Dashboard</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
+    <style>
+        .admin-layout { display: grid; grid-template-columns: 280px 1fr; min-height: 100vh; background: #F8FAFC; }
+        .stat-card { background: white; border-radius: 20px; padding: 1.5rem; border: 1px solid #E2E8F0; }
+        .stat-val { font-size: 2rem; font-weight: 900; color: var(--brand-navy); margin-top: 10px; }
+        .alert-card { display: flex; align-items: center; gap: 1rem; padding: 1rem; border-radius: 16px; margin-bottom: 0.8rem; border-left: 5px solid transparent; transition: 0.2s; }
+        .alert-card.critical { background: #FEF2F2; border-left-color: #EF4444; }
+        .alert-card.high { background: #FFF7ED; border-left-color: #F59E0B; }
+    </style>
+</head>
+<body>
+    <div class="admin-layout">
+        <aside class="sidebar">
+            <div style="display:flex; align-items:center; gap: 0.8rem; margin-bottom: 3rem;">
+                <svg width="35" height="35" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M12 2L4 5V11.09C4 16.14 7.41 20.85 12 22C16.59 20.85 20 16.14 20 11.09V5L12 2Z" fill="#0F172A"/>
+                    <path d="M7 12H9L10.5 8L12.5 16L14 12H17" stroke="#0EA5E9" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                <span style="font-weight: 950; font-size: 1.4rem; color: #0F172A; letter-spacing: -1px;">SafePulse Admin</span>
+            </div>
+            <nav style="flex: 1;">
+                <a href="dashboard.html" class="nav-item active"><i class="fas fa-th-large"></i> Overview</a>
+                <a href="user-management.html" class="nav-item"><i class="fas fa-users"></i> User Management</a>
+                <a href="all-reports.html" class="nav-item"><i class="fas fa-file-invoice"></i> All Reports</a>
+                <a href="analytics.html" class="nav-item"><i class="fas fa-chart-area"></i> Analytics</a>
+                <a href="trends.html" class="nav-item"><i class="fas fa-chart-line"></i> Trends</a>
+            </nav>
+            <a href="javascript:void(0)" onclick="DB.logout()" class="nav-item" style="color:var(--brand-red); margin-top: auto;"><i class="fas fa-sign-out-alt"></i> Logout</a>
+        </aside>
+
+        <main class="main-content">
+            <header style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 2.5rem;">
+                <div>
+                    <h1>Platform Control Center</h1>
+                    <p style="color:#64748B;">Centralized diagnostic monitoring and audit trails</p>
+                </div>
+                <button onclick="PDFGenerator.downloadAdminSummary(DB.getAdminStats())" class="btn-primary" style="width:auto; padding: 0.8rem 2rem; background: var(--brand-navy);">EXPORT PLATFORM SUMMARY</button>
+            </header>
+
+            <div class="grid-3 animate-fade" style="margin-bottom: 2.5rem;">
+                <div class="stat-card">
+                    <div style="font-size: 0.75rem; color:#64748B; font-weight:700; text-transform:uppercase;">Registered Users</div>
+                    <div id="statUsers" class="stat-val">0</div>
+                </div>
+                <div class="stat-card">
+                    <div style="font-size: 0.75rem; color:#64748B; font-weight:700; text-transform:uppercase;">Total Diagnostic Reports</div>
+                    <div id="statReports" class="stat-val">0</div>
+                </div>
+                <div class="stat-card">
+                    <div style="font-size: 0.75rem; color:#64748B; font-weight:700; text-transform:uppercase;">Critical/High Alerts</div>
+                    <div id="statCritical" class="stat-val" style="color:var(--brand-red);">0</div>
+                </div>
+                <div class="stat-card">
+                    <div style="font-size: 0.75rem; color:#64748B; font-weight:700; text-transform:uppercase;">Active Users (24h)</div>
+                    <div id="statActive" class="stat-val" style="color:var(--brand-blue);">0</div>
+                </div>
+            </div>
+
+            <div style="display:grid; grid-template-columns: 1fr 1.5fr; gap: 2.5rem;">
+                <div>
+                    <h3 class="section-title">Critical & High Priority Alerts</h3>
+                    <div id="alertsList" class="dashboard-card" style="padding: 1.5rem; background: transparent; border: none; box-shadow: none;">
+                        <!-- Alerts filled by JS -->
+                    </div>
+                </div>
+                <div>
+                    <h3 class="section-title">Platform Operations</h3>
+                    <div class="grid-3" style="grid-template-columns: 1fr 1fr; gap: 1rem;">
+                        <a href="user-management.html" class="disease-card" style="padding: 2.5rem;">
+                            <div class="icon-box bg-alz" style="margin-bottom: 1.5rem;"><i class="fas fa-user-shield"></i></div>
+                            Manage Patients
+                        </a>
+                        <a href="analytics.html" class="disease-card" style="padding: 2.5rem;">
+                            <div class="icon-box bg-heart" style="margin-bottom: 1.5rem;"><i class="fas fa-chart-line"></i></div>
+                            System Health
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="../js/storage.js"></script>
+    <script src="../js/pdf-generator.js"></script>
+    <script>
+        if (!DB.isAdmin()) {
+            window.location.href = 'login.html';
+        }
+
+        (async () => {
+            const stats = await DB.getAdminStats();
+            document.getElementById('statUsers').innerText = stats.totalUsers;
+            document.getElementById('statReports').innerText = stats.totalReports;
+            document.getElementById('statCritical').innerText = stats.totalCritical;
+            document.getElementById('statActive').innerText = stats.activeToday;
+
+            const alerts = await DB.getAdminAlerts();
+            const list = document.getElementById('alertsList');
+            if (alerts && alerts.length > 0) {
+                list.innerHTML = alerts.map(a => `
+                    <div class="alert-card ${a.result && a.result.includes('Critical') ? 'critical' : 'high'}">
+                        <div class="icon-box" style="width:40px; height:40px; border-radius:10px; margin:0; background:white;">
+                            <i class="fas fa-exclamation-triangle" style="color:${a.result && a.result.includes('Critical') ? '#EF4444' : '#F59E0B'}; font-size:1.1rem;"></i>
+                        </div>
+                        <div style="flex:1;">
+                            <div style="font-weight:900; font-size: 0.95rem; color:var(--brand-navy);">${a.assessment_type} ${a.result}</div>
+                            <div style="font-size: 0.75rem; color:#64748B;">User: <strong>${a.userName}</strong> • ${new Date(a.timestamp).toLocaleString()}</div>
+                        </div>
+                        <button class="btn-primary" style="width:auto; padding: 0.5rem 1rem; font-size:0.75rem; background:${a.result && a.result.includes('Critical') ? '#EF4444' : '#F59E0B'};" onclick="location.href='all-reports.html?reportId=AI-${a.id}'">REVIEW</button>
+                    </div>
+                `).join('');
+            } else {
+                list.innerHTML = '<p style="text-align:center; color:#94A3B8; padding: 3rem;">No active alerts at this time.</p>';
+            }
+        })();
+    </script>
+</body>
+</html>

@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SafePulse | All Diagnostic Reports</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
+    <style>
+        .admin-layout { display: grid; grid-template-columns: 280px 1fr; min-height: 100vh; background: #F8FAFC; }
+        .report-strip { padding: 1.5rem; border-bottom: 1px solid #E2E8F0; display: flex; align-items: center; justify-content: space-between; transition: background 0.2s; background: white; }
+        .report-strip:hover { background: #F8FAFC; }
+    </style>
+</head>
+<body>
+    <div class="admin-layout">
+        <aside class="sidebar">
+            <div style="display:flex; align-items:center; gap: 0.8rem; margin-bottom: 3rem;">
+                <svg width="35" height="35" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M12 2L4 5V11.09C4 16.14 7.41 20.85 12 22C16.59 20.85 20 16.14 20 11.09V5L12 2Z" fill="#0F172A"/>
+                    <path d="M7 12H9L10.5 8L12.5 16L14 12H17" stroke="#0EA5E9" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                <span style="font-weight: 950; font-size: 1.4rem; color: #0F172A; letter-spacing: -1px;">SafePulse Admin</span>
+            </div>
+            <nav style="flex: 1;">
+                <a href="dashboard.html" class="nav-item"><i class="fas fa-chart-pie"></i> Overview</a>
+                <a href="user-management.html" class="nav-item"><i class="fas fa-users"></i> User Management</a>
+                <a href="all-reports.html" class="nav-item active"><i class="fas fa-file-medical"></i> All Reports</a>
+                <a href="analytics.html" class="nav-item"><i class="fas fa-chart-area"></i> Analytics</a>
+                <a href="trends.html" class="nav-item"><i class="fas fa-chart-line"></i> Trends</a>
+            </nav>
+            <a href="javascript:void(0)" onclick="DB.logout()" class="nav-item" style="color:var(--brand-red); margin-top: auto;"><i class="fas fa-sign-out-alt"></i> Logout</a>
+        </aside>
+
+        <main class="main-content">
+            <header style="margin-bottom: 3rem; display:flex; align-items:center; justify-content:space-between;">
+                <div>
+                    <h1>Global Diagnostic Archive</h1>
+                    <p style="color: #64748B;">Audit trail of every health assessment performed on the platform</p>
+                </div>
+                <div style="background:white; padding: 0.8rem 1.5rem; border-radius: 14px; border: 1px solid #E2E8F0; display:flex; align-items:center; gap: 0.8rem; box-shadow: 0 4px 6px rgba(0,0,0,0.02);">
+                    <i class="fas fa-search" style="color:#94A3B8;"></i>
+                    <input type="text" id="searchInput" placeholder="Search by patient name..." style="border:none; outline:none; font-size: 0.95rem; font-weight: 600; width: 250px;">
+                </div>
+            </header>
+
+            <div id="reportsContainer" class="animate-fade" style="border-radius: 20px; overflow:hidden; border: 1px solid #E2E8F0; box-shadow: 0 10px 15px -3px rgba(0,0,0,0.05);">
+                <!-- Reports filled by JS -->
+            </div>
+        </main>
+    </div>
+
+    <!-- Details Overlay -->
+    <div id="detailsOverlay" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(15,23,42,0.95); z-index:1000; align-items:center; justify-content:center; color:white; padding: 2rem;">
+        <div style="max-width: 600px; width: 100%;">
+            <h2 id="modalTitle" style="color:white; font-size: 2rem; margin-bottom: 1.5rem;">Clinical Analysis</h2>
+            <div id="modalContent" class="dashboard-card" style="background:#1E293B; border:none; padding: 2rem; color:rgba(255,255,255,0.9);"></div>
+            <button onclick="document.getElementById('detailsOverlay').style.display='none'" class="btn-primary" style="margin-top:2rem;">Close Analysis</button>
+        </div>
+    </div>
+
+    <script src="../js/storage.js"></script>
+    <script src="../js/pdf-generator.js"></script>
+    <script>
+        if (!DB.isAdmin()) {
+            window.location.href = 'login.html';
+        }
+
+        window.downloadPDF = (id) => {
+            const reports = JSON.parse(localStorage.getItem('temp_reports') || '[]');
+            const r = reports.find(item => item.id === id);
+            if (r) PDFGenerator.downloadReport(r);
+        };
+
+        async function init() {
+            const allReports = (await DB.getAllReports()).filter(r => r.module !== 'DailyTracker');
+            localStorage.setItem('temp_reports', JSON.stringify(allReports));
+
+            function render(items) {
+                const container = document.getElementById('reportsContainer');
+                if (items.length === 0) {
+                    container.innerHTML = '<div style="padding:4rem; text-align:center; color:#94A3B8; background:white;">No diagnostic records found matching your search.</div>';
+                    return;
+                }
+
+                container.innerHTML = items.map(r => `
+                    <div class="report-strip">
+                        <div style="display:flex; align-items:center; gap: 1.5rem;">
+                            <div class="icon-box" style="width:48px; height:48px; border-radius:14px; background:rgba(14,165,233,0.05); color:var(--brand-blue); border: 2px solid #F1F5F9; margin: 0;">
+                                <i class="fas fa-file-medical" style="color: var(--brand-blue);"></i>
+                            </div>
+                            <div>
+                                <div style="font-weight:900; color:var(--brand-navy); font-size: 1.05rem;">${r.userName || 'Unknown Patient'}</div>
+                                <div style="font-size:0.75rem; color:#64748B;">Ref: ${r.id} | ${r.module}</div>
+                            </div>
+                        </div>
+                        <div style="display:flex; align-items:center; gap: 3rem;">
+                            <span class="badge ${r.risk.includes('High') || r.risk.includes('Critical') ? 'badge-high' : 'badge-low'}" style="font-weight:800;">${r.risk}</span>
+                            <div style="text-align:right; min-width: 120px;">
+                                <div style="font-size:0.85rem; font-weight:800; color:var(--brand-navy);">${new Date(r.timestamp).toLocaleDateString()}</div>
+                                <div style="font-size:0.7rem; color:#94A3B8;">${new Date(r.timestamp).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</div>
+                            </div>
+                            <div style="display:flex; gap: 0.6rem;">
+                                <button class="btn-primary" style="width:auto; padding: 0.6rem 1rem; font-size: 0.75rem; background: var(--brand-navy);" onclick="showDetails('${r.id}')">AUDIT</button>
+                                <button class="btn-primary" style="width:auto; padding: 0.6rem 1rem; font-size: 0.75rem; background: white; color: var(--brand-navy); border: 1px solid #E2E8F0;" onclick="window.downloadPDF('${r.id}')"><i class="fas fa-download"></i></button>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            document.getElementById('searchInput').oninput = (e) => {
+                const val = e.target.value.toLowerCase();
+                const filtered = allReports.filter(r => (r.userName || '').toLowerCase().includes(val));
+                render(filtered);
+            };
+
+            window.showDetails = (id) => {
+                const r = allReports.find(rep => rep.id === id);
+                if (!r) return;
+                
+                document.getElementById('modalTitle').innerText = r.module + ' Diagnostic Audit';
+                let html = `<div style="display:grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">`;
+                for (const [key, val] of Object.entries(r.details)) {
+                    html += `<div><div style="font-size:0.7rem; color:#94A3B8; text-transform:uppercase;">${key}</div><div style="font-weight:700; color:white;">${val}</div></div>`;
+                }
+                html += `</div>`;
+                document.getElementById('modalContent').innerHTML = html;
+                document.getElementById('detailsOverlay').style.display = 'flex';
+            };
+
+            render(allReports);
+
+            // Auto-open if linked from dashboard
+            const params = new URLSearchParams(window.location.search);
+            const reportId = params.get('reportId');
+            if (reportId) {
+                setTimeout(() => showDetails(reportId), 300);
+            }
+        }
+
+        init();
+    </script>
+</body>
+</html>

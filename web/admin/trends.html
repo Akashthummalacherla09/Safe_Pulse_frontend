@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SafePulse | Monthly Platform Trends</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .admin-layout { display: grid; grid-template-columns: 280px 1fr; min-height: 100vh; background: #F8FAFC; }
+        .growth-card { background: white; border-radius: 20px; padding: 2rem; border: 1px solid #E2E8F0; margin-bottom: 1.5rem; display: grid; grid-template-columns: 1fr 2fr 2fr; align-items: center; gap: 2rem; }
+        .month-pill { background: #0F172A; color: white; padding: 0.5rem 1.2rem; border-radius: 100px; font-weight: 800; text-align: center; }
+        .progress-indicator { height: 10px; background: #F1F5F9; border-radius: 100px; overflow: hidden; margin-top: 8px; }
+        .progress-fill { height: 100%; border-radius: 100px; transition: 1s cubic-bezier(0.4, 0, 0.2, 1); }
+        .stat-group { display: flex; flex-direction: column; }
+    </style>
+</head>
+<body>
+    <div class="admin-layout">
+        <aside class="sidebar">
+            <div style="display:flex; align-items:center; gap: 0.8rem; margin-bottom: 3rem;">
+                <svg width="35" height="35" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M12 2L4 5V11.09C4 16.14 7.41 20.85 12 22C16.59 20.85 20 16.14 20 11.09V5L12 2Z" fill="#0F172A"/>
+                    <path d="M7 12H9L10.5 8L12.5 16L14 12H17" stroke="#0EA5E9" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                <span style="font-weight: 950; font-size: 1.4rem; color: #0F172A; letter-spacing: -1px;">SafePulse Admin</span>
+            </div>
+            <nav style="flex: 1;">
+                <a href="dashboard.html" class="nav-item"><i class="fas fa-th-large"></i> Overview</a>
+                <a href="user-management.html" class="nav-item"><i class="fas fa-users"></i> User Management</a>
+                <a href="all-reports.html" class="nav-item"><i class="fas fa-file-invoice"></i> All Reports</a>
+                <a href="analytics.html" class="nav-item"><i class="fas fa-chart-area"></i> Analytics</a>
+                <a href="trends.html" class="nav-item active"><i class="fas fa-chart-line"></i> Trends</a>
+            </nav>
+            <a href="javascript:void(0)" onclick="DB.logout()" class="nav-item" style="color:var(--brand-red); margin-top: auto;"><i class="fas fa-sign-out-alt"></i> Logout</a>
+        </aside>
+
+        <main class="main-content">
+            <header style="margin-bottom: 2.5rem;">
+                <h1>Platform Growth Index</h1>
+                <p style="color:#64748B;">Audit of monthly patient adoption and diagnostic volume</p>
+            </header>
+
+            <div id="trendsContainer" class="animate-fade">
+                <!-- Months filled by JS -->
+            </div>
+        </main>
+    </div>
+
+    <script src="../js/storage.js"></script>
+    <script>
+        if (!DB.isAdmin()) {
+            window.location.href = 'login.html';
+        }
+
+        async function init() {
+            // Fetch latest stats which includes trends
+            await DB.getAdminStats();
+            const data = DB.getPlatformTrends();
+            const container = document.getElementById('trendsContainer');
+
+            if (data.length === 0) {
+                container.innerHTML = '<div style="padding: 4rem; text-align:center; color:#94A3B8; background:white; border-radius:20px;">Platform historical data is being compiled. Please check back shortly.</div>';
+                return;
+            }
+
+            container.innerHTML = data.map(d => `
+                <div class="growth-card animate-fade">
+                    <div class="month-pill">${d.m} 2026</div>
+                    <div class="stat-group">
+                        <div style="font-size: 0.75rem; color:#64748B; font-weight:700;">USER BASE ADOPTION</div>
+                        <div style="font-size: 1.5rem; font-weight:950; color:var(--brand-navy);">${d.u}</div>
+                        <div class="progress-indicator"><div class="progress-fill" style="width:${d.up}%; background:#10B981;"></div></div>
+                    </div>
+                    <div class="stat-group">
+                        <div style="font-size: 0.75rem; color:#64748B; font-weight:700;">DIAGNOSTIC VOLUME</div>
+                        <div style="font-size: 1.5rem; font-weight:950; color:var(--brand-navy);">${d.a}</div>
+                        <div class="progress-indicator"><div class="progress-fill" style="width:${d.ap}%; background:#0EA5E9;"></div></div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        init();
+    </script>
+</body>
+</html>

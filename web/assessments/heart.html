@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SafePulse | Heart Health Assessment</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body style="background: #F1F5F9; padding: 2rem;">
+    <div class="stepper-container">
+        <a href="../dashboard.html" class="btn-back" style="text-decoration:none; color:#64748B; font-weight:700; font-size:0.9rem; margin-bottom:2rem; display:inline-block;">← DISCARD & EXIT</a>
+        <div class="step-card animate-fade">
+            <div class="step-header">
+                <div class="icon-box bg-heart"><i class="fas fa-heartbeat"></i></div>
+                <h1 style="margin-top: 1rem;">Heart Health Assessment</h1>
+                <p style="color: #64748B;">Cardiovascular Risk Screening Dashboard</p>
+            </div>
+            <form id="assessmentForm">
+                <div class="form-group"><label class="input-label">Systolic BP (upper)</label><input type="number" id="sys" class="form-input" placeholder="e.g. 125" required></div>
+                <div class="form-group"><label class="input-label">Diastolic BP (lower)</label><input type="number" id="dia" class="form-input" placeholder="e.g. 85" required></div>
+                <div class="form-group"><label class="input-label">Total Cholesterol (mg/dL)</label><input type="number" id="chol" class="form-input" placeholder="e.g. 195" required></div>
+                <div class="form-group"><label class="input-label">Are you a smoker?</label><select id="smoke" class="form-input" required><option value="no">Never Smoked</option><option value="yes">Currently Smoked</option></select></div>
+                <div class="form-group"><label class="input-label">ECG Results</label><select id="ecg" class="form-input" required><option value="normal">Normal ECG</option><option value="abnormal">Abnormal ECG</option></select></div>
+                <div style="margin-top: 3rem;"><button type="submit" class="btn-primary" style="background: var(--brand-blue); height: 60px; font-size: 1.1rem; border-radius: 20px;">Check Cardiovascular Risk <i class="fas fa-arrow-right" style="margin-left: 10px;"></i></button></div>
+            </form>
+        </div>
+    </div>
+    <div id="resultModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(15,23,42,0.95); z-index:1000; align-items:center; justify-content:center; color:white; padding: 2rem;">
+        <div style="max-width: 500px; text-align: center; width: 100%;">
+            <div id="resultIcon" class="icon-box" style="width:100px; height:100px; border-radius:30px; margin: 0 auto 2rem; font-size: 3rem;"></div>
+            <h1 id="resultTitle" style="color:white; font-size: 2.2rem; margin-bottom: 0.5rem;">Result</h1>
+            <p id="resultBadge" class="badge" style="display:inline-block; margin-bottom: 2rem; padding: 8px 24px; font-size: 1rem;"></p>
+            <div class="dashboard-card" style="background:#1E293B; border:none; padding: 2rem; text-align: left; margin-bottom: 2.5rem;"><p id="resultText" style="line-height: 1.6; opacity: 0.9;"></p></div>
+            <button onclick="window.location.href='../dashboard.html'" class="btn-primary">Return to Dashboard</button>
+        </div>
+    </div>
+    <script src="../js/storage.js"></script>
+    <script src="../js/assessment.js"></script>
+    <script>
+        document.getElementById('assessmentForm').onsubmit = (e) => {
+            e.preventDefault();
+            const res = AssessmentEngine.calculateHeart(45, parseInt(document.getElementById('sys').value), parseInt(document.getElementById('chol').value), document.getElementById('smoke').value, document.getElementById('ecg').value);
+            DB.saveReport('Heart', res.score, res.risk, { "Systolic BP": document.getElementById('sys').value, "Total Cholesterol": document.getElementById('chol').value, "ECG Status": document.getElementById('ecg').value });
+            const modal = document.getElementById('resultModal'); document.getElementById('resultTitle').innerText = res.risk; document.getElementById('resultBadge').innerText = res.level;
+            document.getElementById('resultBadge').className = 'badge ' + (res.risk.includes('High') ? 'badge-high' : res.risk.includes('Medium') ? 'badge-med' : 'badge-low');
+            document.getElementById('resultIcon').className = 'icon-box ' + (res.risk.includes('High') ? 'bg-kidney' : 'bg-heart');
+            document.getElementById('resultText').innerText = res.risk.includes('High') ? "High cardiovascular risk detected. Consult a Cardiologist immediately." : "Cardiovascular function is healthy.";
+            modal.style.display = 'flex';
+        };
+    </script>
+</body>
+</html>

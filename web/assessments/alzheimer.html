@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SafePulse | Alzheimer's Assessment</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body style="background: #F1F5F9; padding: 2rem;">
+    <div class="stepper-container">
+        <a href="../dashboard.html" class="btn-back" style="text-decoration:none; color:#64748B; font-weight:700; font-size:0.9rem; margin-bottom:2rem; display:inline-block;">← DISCARD & EXIT</a>
+
+        <div class="step-card animate-fade">
+            <div class="step-header">
+                <div class="icon-box bg-alz"><i class="fas fa-brain"></i></div>
+                <h1 style="margin-top: 1rem;">Alzheimer's Screening</h1>
+                <p style="color: #64748B;">Official Neuro-Cognitive Assessment (Standardized Scores)</p>
+            </div>
+
+            <form id="assessmentForm">
+                <div class="form-group">
+                    <label class="input-label">MMSE Score (0-30)</label>
+                    <input type="number" id="mmse" class="form-input" min="0" max="30" placeholder="Enter MMSE Score" required>
+                    <p style="font-size: 0.75rem; color: #94A3B8; margin-top: 0.5rem;">Mini-Mental State Exam score from clinical test</p>
+                </div>
+
+                <div class="form-group">
+                    <label class="input-label">Patient Age</label>
+                    <input type="number" id="age" class="form-input" min="1" max="120" placeholder="Years" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="input-label">Clinical Assessment</label>
+                    <select id="clinical" class="form-input" required>
+                        <option value="Normal">Normal Function</option>
+                        <option value="MCI">Mild Cognitive Impairment (MCI)</option>
+                        <option value="Dementia">Dementia Symptoms</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="input-label">Family History of Dementia?</label>
+                    <select id="family" class="form-input" required>
+                        <option value="No">No History</option>
+                        <option value="Yes">Yes (Direct Relatives)</option>
+                    </select>
+                </div>
+
+                <div style="margin-top: 3rem;">
+                    <button type="submit" class="btn-primary" style="background: var(--brand-blue); height: 60px; font-size: 1.1rem; border-radius: 20px;">
+                        Calculate Risk Analysis <i class="fas fa-arrow-right" style="margin-left: 10px;"></i>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Result Modal (Simplified Overlay) -->
+    <div id="resultModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(15,23,42,0.95); z-index:1000; align-items:center; justify-content:center; color:white; padding: 2rem;">
+        <div style="max-width: 500px; text-align: center; width: 100%;">
+            <div id="resultIcon" class="icon-box" style="width:100px; height:100px; border-radius:30px; margin: 0 auto 2rem; font-size: 3rem;"></div>
+            <h1 id="resultTitle" style="color:white; font-size: 2.2rem; margin-bottom: 0.5rem;">Result</h1>
+            <p id="resultBadge" class="badge" style="display:inline-block; margin-bottom: 2rem; padding: 8px 24px; font-size: 1rem;"></p>
+            <div class="dashboard-card" style="background:#1E293B; border:none; padding: 2rem; text-align: left; margin-bottom: 2.5rem;">
+                <p id="resultText" style="line-height: 1.6; opacity: 0.9;"></p>
+            </div>
+            <button onclick="window.location.href='../dashboard.html'" class="btn-primary">Return to Dashboard</button>
+        </div>
+    </div>
+
+    <script src="../js/storage.js"></script>
+    <script src="../js/assessment.js"></script>
+    <script>
+        document.getElementById('assessmentForm').onsubmit = (e) => {
+            e.preventDefault();
+            
+            const mmse = parseInt(document.getElementById('mmse').value);
+            const age = parseInt(document.getElementById('age').value);
+            const clinical = document.getElementById('clinical').value;
+            const family = document.getElementById('family').value;
+
+            const res = AssessmentEngine.calculateAlzheimer(mmse, age, clinical, family);
+            
+            // Save to DB
+            const details = {
+                "MMSE Score": mmse + "/30",
+                "Clinical Assessment": clinical,
+                "Patient Age": age,
+                "Family History": family
+            };
+            DB.saveReport('Alzheimer', res.score, res.risk, details);
+
+            // Show UI
+            const modal = document.getElementById('resultModal');
+            const icon = document.getElementById('resultIcon');
+            const title = document.getElementById('resultTitle');
+            const badge = document.getElementById('resultBadge');
+            const text = document.getElementById('resultText');
+
+            modal.style.display = 'flex';
+            title.innerText = res.level === 'Normal' ? 'Normal Cognitive Function' : res.level;
+            badge.innerText = 'Risk: ' + res.risk;
+            badge.className = 'badge ' + (res.risk.includes('High') ? 'badge-high' : res.risk.includes('Mild') ? 'badge-med' : 'badge-low');
+            
+            icon.className = 'icon-box ' + (res.risk.includes('High') ? 'bg-kidney' : 'bg-alz');
+            icon.innerHTML = res.risk.includes('High') ? '<i class="fas fa-exclamation-triangle"></i>' : '<i class="fas fa-check-circle"></i>';
+
+            text.innerText = res.risk.includes('High') ? 
+                "Your assessment indicates significant cognitive challenges. Please consult a Neurologist immediately." : 
+                "Your cognitive screening results are within safe limits. Maintain a healthy lifestyle and routine checkups.";
+        };
+    </script>
+</body>
+</html>

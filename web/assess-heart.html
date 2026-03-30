@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SafePulse | Heart Diagnostic</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .assess-container { max-width: 800px; margin: 2rem auto; }
+        .step-card { background: white; border-radius: 35px; padding: 4rem; border: 1px solid #E2E8F0; box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.08); }
+        .input-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2.5rem; margin-top: 3rem; }
+        
+        .input-group { display: flex; flex-direction: column; gap: 0.8rem; }
+        .input-group label { font-weight: 800; font-size: 0.85rem; color: #64748B; text-transform: uppercase; letter-spacing: 0.5px; display: flex; align-items: center; gap: 0.5rem; }
+        .input-group input, .input-group select { 
+            width: 100%; 
+            padding: 1.2rem; 
+            border-radius: 20px; 
+            border: 1px solid #E2E8F0; 
+            background: #F8FAFC; 
+            font-family: inherit; 
+            font-size: 1.05rem; 
+            font-weight: 700; 
+            color: var(--brand-navy);
+            transition: all 0.2s;
+        }
+        .input-group input:focus, .input-group select:focus {
+            outline: none;
+            border-color: var(--brand-blue);
+            background: white;
+            box-shadow: 0 0 0 5px rgba(14, 165, 233, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .result-card { border-radius: 32px; padding: 3rem; color: white; display: none; margin-top: 2rem; }
+        .result-card.low { background: linear-gradient(135deg, #10B981 0%, #059669 100%); }
+        .result-card.med { background: linear-gradient(135deg, #F59E0B 0%, #D97706 100%); }
+        .result-card.high { background: linear-gradient(135deg, #EF4444 0%, #B91C1C 100%); }
+
+        .metric-badge { background: rgba(255,255,255,0.15); padding: 1.2rem 1.8rem; border-radius: 24px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.2rem; backdrop-filter: blur(5px); }
+        .metric-badge strong { font-size: 1.2rem; font-weight: 900; }
+        
+        .btn-action { width: 100%; padding: 1.4rem; border-radius: 24px; border: none; font-weight: 950; cursor: pointer; transition: all 0.3s; margin-top: 2.5rem; font-size: 1.1rem; letter-spacing: 1px; }
+        .btn-primary { background: var(--brand-navy); color: white; box-shadow: 0 10px 25px rgba(15, 23, 42, 0.2); }
+        .btn-primary:hover { transform: translateY(-3px); box-shadow: 0 15px 30px rgba(15, 23, 42, 0.3); }
+        .btn-prevention { background: white; color: var(--brand-navy); font-weight: 800; border: 1px solid #E2E8F0; }
+    </style>
+</head>
+<body class="dashboard-container">
+    <div class="dashboard-layout">
+        <aside class="sidebar">
+            <div style="display:flex; align-items:center; gap: 0.8rem; margin-bottom: 3rem;">
+                <svg width="40" height="40" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M12 2L4 5V11.09C4 16.14 7.41 20.85 12 22C16.59 20.85 20 16.14 20 11.09V5L12 2Z" fill="#0F172A"/>
+                    <path d="M7 12H9L10.5 8L12.5 16L14 12H17" stroke="#0EA5E9" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                <span style="font-weight: 950; font-size: 1.5rem; color: #0F172A; letter-spacing: -1px;">SafePulse</span>
+            </div>
+
+            <nav style="flex: 1;">
+                <a href="dashboard.html" class="nav-item"><i class="fas fa-th-large"></i> Dashboard</a>
+                <a href="assessments.html" class="nav-item active"><i class="fas fa-stethoscope"></i> Diagnostics</a>
+                <a href="reports.html" class="nav-item"><i class="fas fa-file-invoice"></i> Clinical Reports</a>
+                <a href="tracker.html" class="nav-item"><i class="fas fa-calendar-check"></i> Daily Tracker</a>
+                <a href="trends.html" class="nav-item"><i class="fas fa-chart-line"></i> Personal Trends</a>
+                <div class="nav-divider" style="height: 1px; background: #E2E8F0; margin: 1.5rem 0;"></div>
+                <a href="profile.html" class="nav-item"><i class="fas fa-user-circle"></i> Profile Identity</a>
+                <a href="settings.html" class="nav-item"><i class="fas fa-cog"></i> Settings</a>
+            </nav>
+
+            <a href="javascript:void(0)" onclick="DB.logout()" class="nav-item" style="color:var(--brand-red); margin-top: auto;">
+                <i class="fas fa-sign-out-alt"></i> Logout
+            </a>
+        </aside>
+
+        <main class="main-content">
+        <div class="assess-container">
+            <!-- Header -->
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 2rem;">
+                <button onclick="location.href='assessments.html'" style="background:none; border:none; color:#64748B; font-weight:700; cursor:pointer;"><i class="fas fa-arrow-left"></i> BACK TO HUB</button>
+                <div style="text-align:right;">
+                    <h1 style="color:var(--brand-navy); margin:0;">Heart Diagnostic</h1>
+                    <p style="color:#64748B; font-size:0.9rem;">Cardiovascular Health Screening</p>
+                </div>
+            </div>
+
+            <!-- Input Step -->
+            <div id="introStep" class="step-card animate-fade">
+                <div style="text-align: center;">
+                    <i class="fas fa-heart-pulse" style="font-size: 4rem; color: #EF4444; margin-bottom: 1.5rem;"></i>
+                    <h2 style="color: var(--brand-navy); font-size: 2.2rem; margin-bottom: 1rem; font-weight: 950;">Cardiovascular Assessment</h2>
+                    <p style="color: #64748B; font-size: 1.1rem; line-height: 1.6; max-width: 600px; margin: 0 auto;">
+                        This clinical tool calculates your cardiovascular risk profile based on blood pressure, lipid panels (cholesterol, LDL), and metabolic markers.
+                    </p>
+                    <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-top: 2.5rem; text-align: left;">
+                        <div style="background:#F8FAFC; padding:1.5rem; border-radius:20px;">
+                            <h4 style="color:var(--brand-blue); margin-bottom:0.5rem;"><i class="fas fa-check-circle"></i> Requirements</h4>
+                            <p style="font-size:0.85rem; color:#64748B;">Latest BP and Lipid Profile values.</p>
+                        </div>
+                        <div style="background:#F8FAFC; padding:1.5rem; border-radius:20px;">
+                            <h4 style="color:var(--brand-blue); margin-bottom:0.5rem;"><i class="fas fa-clock"></i> Duration</h4>
+                            <p style="font-size:0.85rem; color:#64748B;">Takes less than 3 minutes.</p>
+                        </div>
+                    </div>
+                    <button class="btn-action btn-primary" onclick="startAssessment()">PROCEED TO CLINICAL DATA</button>
+                </div>
+            </div>
+
+            <div id="inputStep" class="step-card animate-fade" style="display:none;">
+                <div style="text-align: center;">
+                    <h2 style="color: var(--brand-navy); font-size: 2rem; margin-bottom: 0.5rem; font-weight: 900;">Clinical Metrics</h2>
+                    <p style="color: #64748B;">Enter your latest diagnostic values for cardiovascular risk analysis</p>
+                    
+                    <button type="button" onclick="handleOCR()" style="background:#F0F9FF; color:#0EA5E9; border:2px dashed #0EA5E9; padding:0.8rem 1.5rem; border-radius:20px; font-weight:800; margin-top:1.5rem; cursor:pointer; transition:all 0.3s; display:inline-flex; align-items:center; gap:0.5rem;" onmouseover="this.style.background='#E0F2FE'; this.style.transform='scale(1.05)'" onmouseleave="this.style.background='#F0F9FF'; this.style.transform='scale(1)'">
+                        <i class="fas fa-sparkles" style="color:#0EA5E9;"></i> ✨ SCAN MEDICAL REPORT
+                    </button>
+                    <p style="font-size:0.75rem; color:#64748B; margin-top:0.5rem; opacity:0.8;">Upload report image for auto-fill</p>
+                </div>
+
+                <form id="heartForm" class="input-grid">
+                    <div class="input-group">
+                        <label><i class="fas fa-arrow-up" style="color:#EF4444;"></i> Systolic BP (mmHg)</label>
+                        <input type="number" id="systolic" placeholder="e.g. 120" required>
+                    </div>
+                    <div class="input-group">
+                        <label><i class="fas fa-arrow-down" style="color:#3B82F6;"></i> Diastolic BP (mmHg)</label>
+                        <input type="number" id="diastolic" placeholder="e.g. 80" required>
+                    </div>
+                    <div class="input-group">
+                        <label><i class="fas fa-vial" style="color:#8B5CF6;"></i> Total Cholesterol (mg/dL)</label>
+                        <input type="number" id="cholesterol" placeholder="e.g. 200" required>
+                    </div>
+                    <div class="input-group">
+                        <label><i class="fas fa-filter" style="color:#F59E0B;"></i> LDL Cholesterol (mg/dL)</label>
+                        <input type="number" id="ldl" placeholder="e.g. 100" required>
+                    </div>
+                    <div class="input-group">
+                        <label><i class="fas fa-tint" style="color:#10B981;"></i> Fasting Sugar (mg/dL)</label>
+                        <input type="number" id="sugar" placeholder="e.g. 90" required>
+                    </div>
+                    <div class="input-group">
+                        <label><i class="fas fa-wave-square" style="color:#EC4899;"></i> ECG Status</label>
+                        <select id="ecg">
+                            <option value="Normal">Normal Analysis</option>
+                            <option value="Abnormal">ST-T Wave Abnormality</option>
+                        </select>
+                    </div>
+                    <div style="grid-column: span 2;">
+                        <button type="submit" class="btn-action btn-primary">RUN HEART RISK ANALYSIS</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Result Step -->
+            <div id="resultStep" class="result-card animate-fade">
+                <div style="text-align: center; margin-bottom: 3rem;">
+                    <h3 id="riskLevel" style="font-size: 1.2rem; text-transform: uppercase; letter-spacing: 2px; opacity: 0.9;">Low Risk Level</h3>
+                    <h1 id="riskPercentage" style="font-size: 5rem; font-weight: 900; margin: 0.5rem 0;">5%</h1>
+                    <p id="explanation" style="font-size: 1.1rem; opacity: 0.9; max-width: 500px; margin: 0 auto; line-height: 1.6;"></p>
+                </div>
+
+                <div style="background: rgba(0,0,0,0.1); border-radius: 24px; padding: 2rem;">
+                    <h4 style="margin-bottom: 1.5rem; text-transform: uppercase; font-size: 0.8rem; letter-spacing: 1px;">Diagnostic Metadata</h4>
+                    <div class="metric-badge"><span>Blood Pressure</span> <strong id="resBP">--</strong></div>
+                    <div class="metric-badge"><span>Cholesterol</span> <strong id="resChol">--</strong></div>
+                    <div class="metric-badge"><span>LDL / Sugar</span> <strong id="resSugar">--</strong></div>
+                </div>
+
+                <button class="btn-action btn-prevention" onclick="togglePrevention()">VIEW PREVENTION STRATEGY</button>
+                <button class="btn-action" style="background:rgba(255,255,255,0.1); color:white;" onclick="location.href='dashboard.html'">BACK TO DASHBOARD</button>
+            </div>
+
+            <!-- Prevention Step -->
+            <div id="preventionStep" class="step-card animate-fade" style="display:none; margin-top: 2rem; border-top: 5px solid var(--brand-blue);">
+                <h2 style="color: var(--brand-navy); margin-bottom: 1.5rem;"><i class="fas fa-shield-virus"></i> Clinical Prevention Plan</h2>
+                <div id="preventionContent" style="color: #475569; line-height: 1.8;">
+                    <!-- Categories will be injected -->
+                </div>
+                <button class="btn-action btn-primary" onclick="location.href='dashboard.html'">COMPLETE ASSESSMENT</button>
+            </div>
+        </div>
+        </main>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+    <script src="js/ocr-scanner.js"></script>
+    <script src="js/assessment.js"></script>
+    <script src="js/storage.js"></script>
+    <script>
+        function startAssessment() {
+            document.getElementById('introStep').style.display = 'none';
+            document.getElementById('inputStep').style.display = 'block';
+        }
+
+        function handleOCR() {
+            initWebScanner((results) => {
+                if (results.systolic) document.getElementById('systolic').value = results.systolic;
+                if (results.diastolic) document.getElementById('diastolic').value = results.diastolic;
+                if (results.cholesterol) document.getElementById('cholesterol').value = results.cholesterol;
+                if (results.ldl) document.getElementById('ldl').value = results.ldl;
+                if (results.sugar) document.getElementById('sugar').value = results.sugar;
+                
+                if (results.ecg_result) {
+                    const ecgSelect = document.getElementById('ecg');
+                    if (results.ecg_result === 'abnormal') ecgSelect.value = 'Abnormal';
+                    else if (results.ecg_result === 'normal') ecgSelect.value = 'Normal';
+                }
+                
+                // Visual feedback
+                const fields = ['systolic', 'diastolic', 'cholesterol', 'ldl', 'sugar'];
+                fields.forEach(id => {
+                    const el = document.getElementById(id);
+                    if (el.value) {
+                        el.style.background = '#F0FDFA';
+                        el.style.borderColor = '#10B981';
+                        setTimeout(() => {
+                           el.style.background = '#F8FAFC';
+                           el.style.borderColor = '#E2E8F0';
+                        }, 2000);
+                    }
+                });
+            });
+        }
+
+        document.getElementById('heartForm').onsubmit = async (e) => {
+            e.preventDefault();
+            
+            const sys = parseInt(document.getElementById('systolic').value);
+            const dia = parseInt(document.getElementById('diastolic').value);
+            const chol = parseInt(document.getElementById('cholesterol').value);
+            const ldl = parseInt(document.getElementById('ldl').value);
+            const sugar = parseInt(document.getElementById('sugar').value);
+            const ecg = document.getElementById('ecg').value;
+
+            // 🧬 Centralized 1:1 Logic
+            const result = AssessmentEngine.calculateHeart(sys, dia, chol, ldl, sugar, ecg === 'Abnormal');
+
+            let cssClass = result.riskLevel.includes('High') ? 'high' : result.riskLevel.includes('Medium') ? 'med' : 'low';
+            let explanation = "";
+            if (result.riskLevel.includes('High')) explanation = "Your results indicate a high risk of cardiovascular disease. URGENT: Please visit a Cardiologist immediately.";
+            else if (result.riskLevel.includes('Medium')) explanation = "Your results indicate a moderate risk. Indication: You may want to consult a Cardiologist for a checkup.";
+            else explanation = "Your heart health is good! Indication: Routine checkups with a general physician are sufficient.";
+
+            // Save to DB
+            await DB.saveReport('Heart', result.score, result.riskLevel, { systolic: sys, diastolic: dia, cholesterol: chol, ldl, sugar, abnormal_ecg: ecg === 'Abnormal' });
+
+            // Update UI
+            document.getElementById('inputStep').style.display = 'none';
+            const resCard = document.getElementById('resultStep');
+            resCard.style.display = 'block';
+            resCard.className = `result-card animate-fade ${cssClass}`;
+            
+            document.getElementById('riskLevel').innerText = result.riskLevel;
+            document.getElementById('riskPercentage').innerText = result.riskPercentage;
+            document.getElementById('explanation').innerText = explanation;
+            
+            document.getElementById('resBP').innerText = `${sys}/${dia} mmHg`;
+            document.getElementById('resChol').innerText = `${chol} mg/dL`;
+            document.getElementById('resSugar').innerText = `${ldl} / ${sugar} mg/dL`;
+
+            generatePrevention(result.riskLevel);
+        };
+
+        function generatePrevention(risk) {
+            const content = document.getElementById('preventionContent');
+            let tips = [];
+            let targets = {};
+
+            if (risk.includes('Low')) {
+                tips = [
+                    { t: "Regular Exercise", d: "At least 150 minutes of moderate aerobic activity weekly", p: true },
+                    { t: "Heart-Healthy Diet", d: "Focus on fruits, vegetables, whole grains, and lean proteins", p: true },
+                    { t: "Quit Smoking", d: "Smoking dramatically increases heart disease risk", p: false },
+                    { t: "Reduce Salt Intake", d: "Limit sodium to under 2,300mg per day", p: false }
+                ];
+                targets = { bp: "Below 120/80", chol: "Below 200 mg/dL", ldl: "Below 100 mg/dL" };
+            } else if (risk.includes('Medium')) {
+                tips = [
+                    { t: "Strict Diet", d: "Adhere to DASH or Mediterranean protocols", p: true },
+                    { t: "BP Monitoring", d: "Weekly monitoring required", p: true },
+                    { t: "Quit Smoking", d: "Essential to stop immediately", p: false },
+                    { t: "Limit Alcohol", d: "No more than 1 drink per day", p: false }
+                ];
+                targets = { bp: "< 120/80 (Strict)", chol: "< 180 mg/dL", ldl: "< 100 mg/dL" };
+            } else {
+                tips = [
+                    { t: "Quit Smoking", d: "Consult doctor for cessation programs immediately", p: false },
+                    { t: "Daily BP Monitoring", d: "Log your readings daily", p: false },
+                    { t: "Cardiology Consult", d: "Immediate specialist evaluation required", p: true },
+                    { t: "Medical Diet Plan", d: "Consult a nutritionist immediately", p: true }
+                ];
+                targets = { bp: "< 120/80 (Strict Control)", chol: "< 160 mg/dL", ldl: "< 70 mg/dL" };
+            }
+
+            let html = `
+                <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 2rem;">
+                    <div style="background:#F8FAFC; padding:1rem; border-radius:15px; border:1px solid #E2E8F0;">
+                        <span style="font-size:0.7rem; color:#64748B; font-weight:700; text-transform:uppercase;">Target BP</span>
+                        <div style="font-weight:900; color:var(--brand-blue);">${targets.bp}</div>
+                    </div>
+                    <div style="background:#F8FAFC; padding:1rem; border-radius:15px; border:1px solid #E2E8F0;">
+                        <span style="font-size:0.7rem; color:#64748B; font-weight:700; text-transform:uppercase;">Target LDL</span>
+                        <div style="font-weight:900; color:var(--brand-blue);">${targets.ldl}</div>
+                    </div>
+                </div>
+            `;
+
+            tips.forEach(tip => {
+                html += `
+                    <div style="margin-bottom: 1rem; padding: 1.2rem; background: #F8FAFC; border-radius: 20px; border-left: 5px solid ${tip.p ? '#10B981' : '#EF4444'};">
+                        <h4 style="color: var(--brand-navy); margin-bottom: 0.3rem;">${tip.t}</h4>
+                        <p style="font-size:0.9rem; color:#475569;">${tip.d}</p>
+                    </div>
+                `;
+            });
+            content.innerHTML = html;
+        }
+ 
+
+        function togglePrevention() {
+            document.getElementById('preventionStep').style.display = 'block';
+            window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>

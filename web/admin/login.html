@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SafePulse | Admin Portal</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="auth-container">
+    <div class="auth-card animate-fade">
+        <a href="../index.html" class="btn-back" style="text-decoration:none; color:#64748B; font-weight:700; font-size:0.8rem; margin-bottom:1rem; display:block;">← BACK to Roles</a>
+        
+        <div class="icon-box bg-alz" style="margin:0 auto 1.5rem; width:80px; height:80px; border-radius:24px; box-shadow: 0 20px 40px rgba(0,0,0,0.1);">
+            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M12 2L4 5V11.09C4 16.14 7.41 20.85 12 22C16.59 20.85 20 16.14 20 11.09V5L12 2Z" fill="white"/>
+                <path d="M7 12H9L10.5 8L12.5 16L14 12H17" stroke="#0EA5E9" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+        </div>
+        <h1 style="text-align: center;">Administrator</h1>
+        <p class="subtitle" style="text-align: center;">Authorized personnel only</p>
+
+        <form id="adminLoginForm">
+            <div class="form-group">
+                <label>Admin Access Token</label>
+                <div style="position:relative;">
+                    <i class="fas fa-shield-alt" style="position:absolute; left:12px; top:12px; color:#94A3B8;"></i>
+                    <input type="password" id="adminToken" class="form-input" style="padding-left:35px;" placeholder="Enter token (e.g. admin12)" required>
+                </div>
+            </div>
+
+            <button type="submit" class="btn-primary" style="background:var(--brand-purple);">Login to Admin Suite</button>
+        </form>
+
+        <p style="text-align:center; margin-top:2rem; font-size:0.75rem; color:#94A3B8; text-transform:uppercase; letter-spacing:1px;">
+            Security System v4.4 • ACTIVE AUTH
+        </p>
+    </div>
+
+    <script src="../js/storage.js"></script>
+    <script>
+        document.getElementById('adminLoginForm').onsubmit = async (e) => {
+            e.preventDefault();
+            const token = document.getElementById('adminToken').value;
+
+            // Map the token/code to the provisioned backend admin account
+            const res = await DB.login('admin@safepulse.com', token);
+            if (res.success) {
+                localStorage.setItem('safepulse_admin_active', 'true');
+                window.location.href = 'dashboard.html';
+            } else {
+                alert('Authentication Failed: Invalid Admin Token.');
+            }
+        };
+    </script>
+</body>
+</html>

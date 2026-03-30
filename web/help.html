@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SafePulse | Help & Support Hub</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body style="background: #F8FAFC; padding: 2rem;">
+    <div class="dashboard-layout" style="max-width: 800px; margin: 0 auto; display: block; background: transparent; padding: 0;">
+        <div style="margin-bottom: 3rem; display: flex; align-items: center; justify-content: space-between;">
+            <a href="settings.html" class="btn-back" style="text-decoration:none; color:#64748B; font-weight:700; font-size:0.9rem;">← RETURN TO SETTINGS</a>
+            <div style="font-weight: 900; color: var(--brand-navy); font-size: 1.2rem;">CLINICAL SUPPORT HUB</div>
+        </div>
+
+        <div class="dashboard-card animate-fade" style="padding: 3rem; background: white; border-radius: 32px; border: 1px solid #E2E8F0; box-shadow: 0 20px 50px rgba(15, 23, 42, 0.05); text-align: center;">
+            <div style="width:80px; height:80px; border-radius:24px; background: #EEF2FF; color: var(--brand-blue); display: flex; align-items: center; justify-content: center; font-size: 2.2rem; margin: 0 auto 1.5rem;">
+                <i class="fas fa-headset"></i>
+            </div>
+            <h1 style="font-size: 2rem; color: var(--brand-navy); margin-bottom: 0.5rem; letter-spacing: -1.5px;">How can we help?</h1>
+            <p style="color:#64748B; margin-bottom: 3.5rem;">Our clinical support team and platform engineers are available 24/7.</p>
+
+            <div class="grid-3" style="grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+                <div class="disease-card" style="padding: 2.5rem; cursor: pointer;" onclick="alert('Calling Clinical 24/7 Support...')">
+                    <div class="icon-box bg-heart" style="margin-bottom: 1rem;"><i class="fas fa-phone-volume"></i></div>
+                    <div style="font-weight: 800; margin-bottom: 0.5rem;">Phone Support</div>
+                    <div style="font-size: 0.75rem; color: #64748B;">Call a clinical coordinator</div>
+                </div>
+                <div class="disease-card" style="padding: 2.5rem; cursor: pointer;" onclick="alert('Email redirected to: support@safepulse.com')">
+                    <div class="icon-box bg-alz" style="margin-bottom: 1rem;"><i class="fas fa-envelope-open-text"></i></div>
+                    <div style="font-weight: 800; margin-bottom: 0.5rem;">Email Support</div>
+                    <div style="font-size: 0.75rem; color: #64748B;">Detailed platform technical support</div>
+                </div>
+            </div>
+
+            <div style="margin-top: 3.5rem; text-align: left; background: #F8FAFC; padding: 2.5rem; border-radius: 24px;">
+                <h3 style="margin-bottom: 1.5rem; font-size: 1.2rem; display: flex; align-items: center; gap: 0.8rem; color: var(--brand-navy);"><i class="fas fa-question-circle" style="color:var(--brand-blue);"></i> Frequently Asked Questions</h3>
+                <div style="margin-bottom: 1.5rem; padding-bottom: 1.5rem; border-bottom: 1px solid #E2E8F0;">
+                    <div style="font-weight: 800; color: var(--brand-navy); margin-bottom: 0.5rem;">How accurate are the screening tests?</div>
+                    <div style="font-size: 0.85rem; color: #64748B; line-height: 1.6;">SafePulse uses clinical-grade peer-reviewed diagnostic algorithms. However, these are screening tools and NOT medical diagnoses.</div>
+                </div>
+                <div>
+                    <div style="font-weight: 800; color: var(--brand-navy); margin-bottom: 0.5rem;">Is my medical data encrypted?</div>
+                    <div style="font-size: 0.85rem; color: #64748B; line-height: 1.6;">Yes, all patient data is encrypted using AES-256 clinical standards and stored securely on your local device.</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
