@@ -74,23 +74,15 @@
                 android:layout_height="56dp"
                 android:background="@drawable/bg_input_field"
                 android:drawableStart="@drawable/ic_lock"
+                android:drawableEnd="@drawable/ic_eye"
                 android:drawablePadding="12dp"
-                android:hint="admin12"
+                android:hint="Enter the passcode"
                 android:inputType="textPassword"
                 android:paddingStart="16dp"
-                android:paddingEnd="48dp"
+                android:paddingEnd="16dp"
                 android:textColor="#1F2B3E"
                 android:textColorHint="#94A3B8"
                 android:textSize="14sp" />
-
-            <ImageView
-                android:layout_width="24dp"
-                android:layout_height="24dp"
-                android:layout_alignParentEnd="true"
-                android:layout_centerVertical="true"
-                android:layout_marginEnd="16dp"
-                android:src="@drawable/ic_eye"
-                app:tint="#94A3B8" />
         </RelativeLayout>
     </LinearLayout>
 

@@ -277,16 +277,21 @@ public class PersonalTrendsActivity extends AppCompatActivity {
             View bar = new View(this);
             float ratio = val / maxScale;
             if (ratio > 1.0f) ratio = 1.0f;
+            
+            float density = getResources().getDisplayMetrics().density;
             int barHeight = (int) (chartHeight * ratio);
-            if (barHeight < (int)(4 * getResources().getDisplayMetrics().density)) barHeight = (int)(4 * getResources().getDisplayMetrics().density); // Min height visibility
+            int minHeight = (int) (4 * density);
+            if (barHeight < minHeight) barHeight = minHeight; // Min height for visibility
 
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, barHeight);
+            // Use a fixed width for cleaner lines
+            int barWidth = (int) (12 * density);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(barWidth, barHeight);
             bar.setLayoutParams(lp);
 
-            // Style Bar
+            // Style Bar with refined corners
             GradientDrawable drawable = new GradientDrawable();
             drawable.setColor(Color.parseColor(colorHex));
-            drawable.setCornerRadius(100);
+            drawable.setCornerRadius(6 * density);
             bar.setBackground(drawable);
 
             barLayout.addView(bar);

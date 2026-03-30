@@ -19,6 +19,10 @@ import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
 import android.util.Log;
+import android.text.InputType;
+import android.view.MotionEvent;
+import android.text.method.PasswordTransformationMethod;
+import android.text.method.HideReturnsTransformationMethod;
 
 public class LoginActivity extends AppCompatActivity {
     private DatabaseHelper dbHelper;
@@ -44,6 +48,9 @@ public class LoginActivity extends AppCompatActivity {
         TextView forgotPasswordText = findViewById(R.id.text_forgot_password);
         TextView signUpText = findViewById(R.id.text_sign_up);
         ImageView logoContainer = findViewById(R.id.logo_container);
+
+        // Password visibility toggle
+        input_password_toggle(passwordInput);
 
         // Sign In Button Click
         signInButton.setOnClickListener(v -> {
@@ -129,6 +136,28 @@ public class LoginActivity extends AppCompatActivity {
                 Log.e("API_ERROR", "Login failed", t);
                 Toast.makeText(LoginActivity.this, "Network Error: Check Server Connectivity", Toast.LENGTH_SHORT).show();
             }
+        });
+    }
+
+    private void input_password_toggle(EditText passwordInput) {
+        passwordInput.setOnTouchListener((v, event) -> {
+            final int DRAWABLE_RIGHT = 2;
+            if (event.getAction() == MotionEvent.ACTION_UP) {
+                if (event.getRawX() >= (passwordInput.getRight() - passwordInput.getCompoundDrawables()[DRAWABLE_RIGHT].getBounds().width() - passwordInput.getPaddingEnd())) {
+                    if (passwordInput.getTransformationMethod() instanceof PasswordTransformationMethod) {
+                        // Show password
+                        passwordInput.setTransformationMethod(HideReturnsTransformationMethod.getInstance());
+                        passwordInput.setCompoundDrawablesWithIntrinsicBounds(R.drawable.ic_lock, 0, R.drawable.ic_eye, 0); // Change to eye-off if you have it
+                    } else {
+                        // Hide password
+                        passwordInput.setTransformationMethod(PasswordTransformationMethod.getInstance());
+                        passwordInput.setCompoundDrawablesWithIntrinsicBounds(R.drawable.ic_lock, 0, R.drawable.ic_eye, 0);
+                    }
+                    passwordInput.setSelection(passwordInput.getText().length());
+                    return true;
+                }
+            }
+            return false;
         });
     }
 

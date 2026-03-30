@@ -56,13 +56,13 @@ public interface ApiService {
     @GET("profile/")
     Call<java.util.Map<String, Object>> getProfile();
 
-    @GET("admin/users/")
+    @GET("admin-panel/users/")
     Call<List<UserResponse>> getUsers();
 
-    @GET("admin/reports/")
+    @GET("admin-panel/reports/")
     Call<List<java.util.Map<String, Object>>> getAdminReports();
 
-    @DELETE("admin/users/{id}/delete/")
+    @DELETE("admin-panel/users/{id}/delete/")
     Call<Void> deleteUser(@retrofit2.http.Path("id") int id);
 
     @POST("check-email/")

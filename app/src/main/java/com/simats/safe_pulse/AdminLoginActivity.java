@@ -18,6 +18,9 @@ import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
 import android.util.Log;
+import android.view.MotionEvent;
+import android.text.method.PasswordTransformationMethod;
+import android.text.method.HideReturnsTransformationMethod;
 
 public class AdminLoginActivity extends AppCompatActivity {
 
@@ -37,6 +40,9 @@ public class AdminLoginActivity extends AppCompatActivity {
         Button signInBtn = findViewById(R.id.btn_admin_sign_in);
         Button backBtn = findViewById(R.id.btn_admin_back);
 
+        // Password visibility toggle
+        input_password_toggle(passwordInput);
+
         signInBtn.setOnClickListener(v -> {
             String token = passwordInput.getText().toString().trim();
 
@@ -49,6 +55,28 @@ public class AdminLoginActivity extends AppCompatActivity {
         });
 
         backBtn.setOnClickListener(v -> finish());
+    }
+
+    private void input_password_toggle(EditText passwordInput) {
+        passwordInput.setOnTouchListener((v, event) -> {
+            final int DRAWABLE_RIGHT = 2;
+            if (event.getAction() == MotionEvent.ACTION_UP) {
+                if (event.getRawX() >= (passwordInput.getRight() - passwordInput.getCompoundDrawables()[DRAWABLE_RIGHT].getBounds().width() - passwordInput.getPaddingEnd())) {
+                    if (passwordInput.getTransformationMethod() instanceof PasswordTransformationMethod) {
+                        // Show password
+                        passwordInput.setTransformationMethod(HideReturnsTransformationMethod.getInstance());
+                        passwordInput.setCompoundDrawablesWithIntrinsicBounds(R.drawable.ic_lock, 0, R.drawable.ic_eye, 0);
+                    } else {
+                        // Hide password
+                        passwordInput.setTransformationMethod(PasswordTransformationMethod.getInstance());
+                        passwordInput.setCompoundDrawablesWithIntrinsicBounds(R.drawable.ic_lock, 0, R.drawable.ic_eye, 0);
+                    }
+                    passwordInput.setSelection(passwordInput.getText().length());
+                    return true;
+                }
+            }
+            return false;
+        });
     }
 
     private void loginWithApi(String email, String password) {
